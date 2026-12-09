@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Out Builder</title>
+<meta name="claude:search" content="A playful builder for asking someone on a date. Seven step cards set who it's for, how it opens (envelope, scratch card, reasons deck, pop quiz), how the No button misbehaves, a message and song, a date menu, and a theme, with a live phone preview. It makes a link and QR code; the person can say yes and pick the plan, or decline kindly with a reason. Bubblegum pink and lime neo-brutalist style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&family=DM+Serif+Display&family=Pacifico&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: playful, cheeky, a little extra; kind when the answer is no
+   IDEA a sticker-covered phone: the builder decorates it, the phone plays it
+   PICTURE the live invite on a phone beside the step cards
+   COLOUR blush ground, bubblegum bar, ink black outlines, lime for go; light only
+   TYPE Archivo Black display + DM Sans text; invite themes bring their own faces
+   LAYOUT laptop: step accordion left, sticky phone right; phone: steps + floating preview */
+:root{color-scheme:light;--bg:#ffe3ee;--card:#fff;--ink:#141014;--soft:#6b5561;--pink:#ff3d8b;--lime:#c8f53a;--blush:#ffd1e3}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;letter-spacing:-.02em;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+.btn{min-height:44px;padding:10px 20px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer;font-weight:700;box-shadow:3px 3px 0 var(--ink);white-space:nowrap}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.lime{background:var(--lime)}.btn.dark{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--pink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{background:var(--pink);border-bottom:2.5px solid var(--ink);padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;position:sticky;top:0;z-index:10}
+.logo{font-family:"Archivo Black",sans-serif;font-size:24px;white-space:nowrap}
+.prog{display:grid;gap:6px;font-weight:700;font-size:14px}
+.segs{display:flex;gap:6px}.segs i{width:clamp(22px,4vw,56px);height:12px;border:2px solid var(--ink);border-radius:999px;background:#fff}.segs i.on{background:var(--lime)}
+.bar .acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:700px){.prog{order:3;width:100%}.segs i{flex:1;width:auto}.bar .acts{margin-left:auto}.bar .btn{padding:8px 14px;min-height:40px}}
+</style>
+<header class="bar">
+  <div class="logo">shoot ur shot 💘</div>
+  <div class="prog"><span id="progT">step 1 of 7 · who's it for</span><div class="segs" id="segs"></div></div>
+  <div class="acts"><button class="btn" type="button" id="surprise">🎲 surprise me</button><button class="btn lime" type="button" id="sendIt">send it →</button></div>
+</header>
+
+<style>
+.wrap{max-width:1300px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 90px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(20px,3vw,44px);align-items:start}
+.steps{display:grid;gap:16px}
+.step{background:#fff;border:2.5px solid var(--ink);border-radius:24px;box-shadow:5px 5px 0 var(--ink)}
+.step.open{box-shadow:7px 7px 0 var(--pink)}
+.sh{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 20px;cursor:pointer;background:none;border:0;width:100%;text-align:left;border-radius:24px}
+.num{width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:"Archivo Black",sans-serif;font-size:17px}
+.step.done .num{background:var(--lime)}.step.open .num{background:var(--ink);color:#fff}
+.sh h2{font-size:clamp(19px,2.2vw,24px)}
+.sum{display:block;font-size:14px;color:var(--soft);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:13px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:3px 12px;background:#fff;white-space:nowrap}
+.step.open .tag{background:var(--lime);transform:rotate(3deg)}
+.sb{display:none;padding:0 20px 20px;gap:16px}.step.open .sb{display:grid}
+.step.open .sum{display:none}
+label,.lab{font-weight:700;display:block;margin-bottom:6px;font-size:15px}
+.hint{margin:0;font-size:14px;color:var(--soft)}
+input[type=text],input[type=url],input[type=email],textarea{width:100%;min-height:46px;padding:10px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;font-size:16px}
+textarea{min-height:92px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:6px 16px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;cursor:pointer;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.oc{display:grid;gap:4px;text-align:left;padding:10px;border:2.5px solid var(--ink);border-radius:18px;background:#fff;cursor:pointer;box-shadow:4px 4px 0 var(--ink)}
+.oc .thumb{height:62px;border:2px solid var(--ink);border-radius:12px;background:var(--blush);display:grid;place-items:center;font-size:28px;margin-bottom:6px}
+.oc b{font-size:15px}.oc small{font-size:13px;color:var(--soft);line-height:1.3}
+.oc[aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:4px 4px 0 var(--pink)}.oc[aria-pressed=true] small{color:#e9d4de}.oc[aria-pressed=true] .thumb{background:var(--pink)}
+.thm{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}
+.tc{border:2.5px solid var(--ink);border-radius:18px;padding:6px;background:#fff;cursor:pointer;display:grid;gap:6px;text-align:center;font-weight:700;font-size:14px}
+.tc .mini{aspect-ratio:3/4;border-radius:12px;display:grid;place-items:center;align-content:center;gap:6px;padding:6px;font-size:12px;line-height:1.1}
+.tc .mini i{font-style:normal;border:1.5px solid #141014;border-radius:999px;padding:1px 8px;font:700 11px "DM Sans",sans-serif}
+.tc[aria-pressed=true]{box-shadow:4px 4px 0 var(--pink);outline:2.5px solid var(--ink)}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.qrow input[type=text]{min-height:42px;padding:8px 10px}
+.seg{display:inline-flex;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden}
+.seg button{min-height:40px;padding:6px 16px;border:0;background:#fff;font-weight:700;cursor:pointer}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.upl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.upl audio{max-width:100%;height:40px}
+.soon{display:inline-block;font-size:12px;font-weight:700;background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:1px 8px;vertical-align:2px}
+.share{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:start}
+.linkbox{font:13px/1.4 ui-monospace,monospace;background:var(--blush);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;max-height:84px;overflow:auto}
+.qr{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:10px;box-shadow:4px 4px 0 var(--pink);display:grid;gap:6px;justify-items:center;text-align:center;font-size:13px;font-weight:700}
+.qr svg{width:100%;height:auto;display:block}
+.phoneCol{position:sticky;top:110px;display:grid;gap:14px;justify-items:center}
+.live{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.live b{background:var(--lime);border:2px solid var(--ink);border-radius:999px;padding:2px 12px;transform:rotate(-4deg)}
+.phone{width:100%;max-width:350px;aspect-ratio:9/18;border:3px solid var(--ink);border-radius:46px;background:var(--ink);padding:10px;box-shadow:10px 10px 0 var(--ink)}
+.phone .stage{border-radius:36px;height:100%}
+.fab{display:none}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}.phoneCol{display:none}.fab{display:block;position:fixed;bottom:18px;left:50%;translate:-50% 0;z-index:12}}
+@media(max-width:640px){.two,.share{grid-template-columns:minmax(0,1fr)}.qrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.qrow input:first-child{grid-column:1/-1}.sh{padding:14px;gap:10px;grid-template-columns:40px minmax(0,1fr) auto}.num{width:40px;height:40px}.sb{padding:0 14px 16px}.qr{max-width:240px}}
+.ov{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;flex-direction:column}
+.ov.on{display:flex}
+.ovbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:2.5px solid var(--ink);background:#fff;font-weight:700}
+.ov .stage{flex:1;border-radius:0}
+.ovfoot{display:flex;gap:10px;justify-content:center;padding:10px;background:#fff;border-top:2.5px solid var(--ink)}
+body.recv .bar,body.recv .wrap,body.recv .fab{display:none}
+#full{display:none;height:100%}body.recv #full{display:flex}
+#full .stage{height:100%;width:100%;border-radius:0}
+</style>
+
+<main class="wrap">
+  <div class="steps" id="steps">
+
+    <section class="step" data-s="0">
+      <button class="sh" type="button"><span class="num">1</span><span><h2>who's it for</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <div class="two">
+          <div><label for="to">their name</label><input type="text" id="to" maxlength="24"></div>
+          <div><label for="fr">your name</label><input type="text" id="fr" maxlength="24"></div>
+        </div>
+        <div><label for="q">the big question</label><input type="text" id="q" maxlength="60"></div>
+        <div><span class="lab">or steal one:</span><div class="chips" id="qPre"></div></div>
+        <div class="two">
+          <div><label for="yes">yes button says</label><input type="text" id="yes" maxlength="20"></div>
+          <div><label for="noT">no button says</label><input type="text" id="noT" maxlength="20"></div>
+        </div>
+        <div class="nav"><span></span><button class="btn lime" type="button" data-next>next →</button></div>
+      </div>
+    </section>
+
+    <section class="step" data-s="1">
+      <button class="sh" type="button"><span class="num">2</span><span><h2>how it opens</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <p class="hint">first impressions ✨ the entrance matters.</p>
+        <div class="cards" id="fmt"></div>
+        <div id="fmtExtra" style="display:grid;gap:10px"></div>
+        <div class="nav"><button class="btn" type="button" data-prev>← back</button><button class="btn lime" type="button" data-next>next →</button></div>
+      </div>
+    </section>
+
+    <section class="step" data-s="2">
+      <button class="sh" type="button"><span class="num">3</span><span><h2>the no button's personality</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <p class="hint">choose violence (cutely). after a couple of tries they still get a calm “honestly, not feeling it” option, because a real no should always be possible.</p>
+        <div class="cards" id="noB"></div>
+        <div class="nav"><button class="btn" type="button" data-prev>← back</button><button class="btn lime" type="button" data-next>next →</button></div>
+      </div>
+    </section>
+
+    <section class="step" data-s="3">
+      <button class="sh" type="button"><span class="num">4</span><span><h2>your message</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <div><label for="msg">the note 📝 <span class="hint" style="display:inline">(they read this first)</span></label><textarea id="msg" maxlength="300"></textarea><p class="hint" id="msgN"></p></div>
+        <div><label for="ps">p.s. <span class="hint" style="display:inline">(only shows after yes 🤫)</span></label><input type="text" id="ps" maxlength="90"></div>
+        <div>
+          <span class="lab">our song 🎵 (optional, but iconic)</span>
+          <div class="seg" role="group" aria-label="Song source"><button type="button" data-sm="link" aria-pressed="true">paste a link</button><button type="button" data-sm="upload" aria-pressed="false">upload a clip</button></div>
+          <div id="smLink" style="margin-top:10px"><input type="url" id="song" placeholder="spotify or youtube link" maxlength="200" aria-label="Song link"><p class="hint" style="margin-top:6px">they get a “play our song” button. in the real app it plays right inside the invite.</p></div>
+          <div id="smUp" style="margin-top:10px;display:none"><div class="upl"><input type="file" id="songFile" accept="audio/*" aria-label="Upload an audio clip"><audio id="songAudio" controls hidden></audio></div><p class="hint" style="margin-top:6px">plays in the background while they answer. try it in the preview now <span class="soon">sending uploads: real app</span></p></div>
+        </div>
+        <div class="nav"><button class="btn" type="button" data-prev>← back</button><button class="btn lime" type="button" data-next>next →</button></div>
+      </div>
+    </section>
+
+    <section class="step" data-s="4">
+      <button class="sh" type="button"><span class="num">5</span><span><h2>the date menu</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <div><span class="lab" id="aCount">what we could do</span><div class="chips" id="acts"></div></div>
+        <div style="display:flex;gap:8px"><input type="text" id="newAct" placeholder="add your own idea" maxlength="34" aria-label="Add your own idea" style="flex:1"><button class="btn" type="button" id="addAct">+ add</button></div>
+        <div><span class="lab">which days work for you</span><div class="chips" id="days"></div></div>
+        <div><span class="lab">what time</span><div class="chips" id="times"></div></div>
+        <p class="hint">turn a whole row off to skip that question. they can always tap “you pick 🤷”.</p>
+        <div class="nav"><button class="btn" type="button" data-prev>← back</button><button class="btn lime" type="button" data-next>next →</button></div>
+      </div>
+    </section>
+
+    <section class="step" data-s="5">
+      <button class="sh" type="button"><span class="num">6</span><span><h2>the look</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <div><span class="lab">theme</span><div class="thm" id="th"></div></div>
+        <div><span class="lab">sticker pack</span><div class="chips" id="st"></div></div>
+        <div><span class="lab">when they say yes 🎊</span><div class="chips" id="fx"></div></div>
+        <div class="nav"><button class="btn" type="button" data-prev>← back</button><button class="btn lime" type="button" data-next>almost there →</button></div>
+      </div>
+    </section>
+
+    <section class="step" data-s="6">
+      <button class="sh" type="button"><span class="num">7</span><span><h2>send it</h2><span class="sum"></span></span><span class="tag">edit</span></button>
+      <div class="sb">
+        <div><label for="em">where should we tell you their answer? 📬</label><input type="email" id="em" placeholder="you@email.com" maxlength="80"><p class="hint" style="margin-top:6px">you'll get an email the second they answer, yes or no (with their reason, if they share one). <span class="soon">emails: real app</span> never shown to them.</p></div>
+        <div class="share">
+          <div style="display:grid;gap:12px">
+            <span class="lab" style="margin:0">it's ready 🎉 go shoot ur shot</span>
+            <div class="linkbox" id="link">making your link…</div>
+            <div class="chips"><button class="btn lime" type="button" id="cpL">🔗 copy link</button><button class="btn" type="button" id="cpT">copy link + text 💬</button></div>
+            <p class="hint" id="cpNote">to open on their phone, share this page from Claude with a public link first. the real app gets short links like shootyourshot.lol/maya-x7k2.</p>
+          </div>
+          <div class="qr"><div id="qr" aria-label="QR code for the invite link"></div><span>scan to open 📱</span></div>
+        </div>
+        <div class="nav"><button class="btn" type="button" data-prev>← edit stuff</button><button class="btn dark" type="button" id="fullBtn2">👀 watch it as them</button></div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="phoneCol">
+    <div class="live"><b>● live preview</b><span id="seesT">this is what maya sees</span></div>
+    <div class="phone"><div class="stage" id="prev"></div></div>
+    <button class="btn dark" type="button" id="fullBtn">open full preview ↗</button>
+  </aside>
+</main>
+<button class="btn dark fab" type="button" id="fab">👀 preview</button>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Full preview">
+  <div class="ovbar"><span id="ovT">previewing as maya 👀</span><button class="btn" type="button" id="ovX" aria-label="Close preview">✕</button></div>
+  <div class="stage" id="big"></div>
+  <div class="ovfoot"><button class="btn" type="button" id="ovR">↺ replay</button><button class="btn lime" type="button" id="ovB">back to editing</button></div>
+</div>
+<div id="full"><div class="stage" id="real"></div></div>
+
+<style>
+/* ---------- the invite (preview + real link) ---------- */
+.stage{position:relative;overflow:hidden;background:var(--a);color:var(--b);display:flex;flex-direction:column;justify-content:center;padding:44px 20px 28px;--fz:1;font-family:"DM Sans",sans-serif}
+.th-bubblegum{--a:#ff3d8b;--b:#141014;--c:#c8f53a;--d:#141014;--card:#fff;--f:"Archivo Black",sans-serif}
+.th-soft{--a:#ffe0ea;--b:#7a2048;--c:#ff6fa3;--d:#fff;--card:#fff;--f:"Pacifico",cursive}
+.th-midnight{--a:radial-gradient(circle at 30% 15%,#2c3170,#0c0f26 70%);--b:#fff4d6;--c:#ffcc4d;--d:#141014;--card:#1c2150;--f:"DM Serif Display",serif}
+.th-arcade{--a:#0d0d0d;--b:#39ff88;--c:#ff4fd8;--d:#0d0d0d;--card:#1b1b1b;--f:"Press Start 2P",monospace;--fz:.6}
+.th-sunset{--a:linear-gradient(170deg,#ffa23c,#ff4f8b 75%);--b:#2b0b16;--c:#fff2a8;--d:#141014;--card:#fff;--f:"Archivo Black",sans-serif}
+.th-matcha{--a:#d4ebc4;--b:#1f3a1a;--c:#2f6b2a;--d:#fff;--card:#fff;--f:"Archivo Black",sans-serif}
+.th-midnight .k,.th-arcade .k{color:var(--b);border-color:var(--b)}
+.sc{position:relative;z-index:2;width:100%;max-width:440px;margin:0 auto;display:grid;gap:14px;justify-items:center;text-align:center}
+.sc.left{justify-items:stretch;text-align:left}
+.t{font-family:var(--f);font-weight:400;font-size:calc(var(--fz)*clamp(30px,8vw,40px));line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.sc p{margin:0}
+.emo{font-size:64px;line-height:1}
+.pill{display:inline-block;background:var(--card);color:var(--b);border:2.5px solid #141014;border-radius:999px;padding:5px 14px;font-weight:700;font-size:14px;box-shadow:3px 3px 0 #141014}
+.th-bubblegum .pill,.th-sunset .pill,.th-matcha .pill,.th-soft .pill{color:#141014}
+.pill.dk{background:#141014;color:#fff}
+.Y{width:100%;min-height:72px;border:3px solid #141014;border-radius:999px;background:var(--c);color:var(--d);font:400 calc(var(--fz)*32px) "Archivo Black",sans-serif;cursor:pointer;box-shadow:6px 6px 0 #141014;transition:transform .2s}
+.N{background:#fff;color:#141014;border:2.5px solid #141014;border-radius:999px;padding:8px 18px;font:700 16px "DM Sans",sans-serif;cursor:pointer;rotate:-8deg;transition:left .18s,top .18s,transform .2s,opacity .3s;min-height:44px}
+.B{width:100%;min-height:58px;border:3px solid #141014;border-radius:999px;background:var(--c);color:var(--d);font:400 20px "Archivo Black",sans-serif;cursor:pointer;box-shadow:5px 5px 0 #141014}
+.B.w{background:#fff;color:#141014}
+.k{background:none;border:0;color:var(--b);text-decoration:underline;font:500 14px "DM Sans",sans-serif;cursor:pointer;min-height:40px;opacity:.85}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+.tile{border:2.5px solid #141014;border-radius:18px;background:#fff;color:#141014;padding:12px 8px;cursor:pointer;box-shadow:4px 4px 0 #141014;display:grid;gap:4px;justify-items:center;font:700 15px "DM Sans",sans-serif;min-height:54px}
+.tile span{font-size:28px;line-height:1}.tile small{font-weight:500;font-size:13px}
+.tile[aria-pressed=true]{background:#141014;color:#fff}
+.row{border:2.5px solid #141014;border-radius:999px;background:#fff;color:#141014;padding:12px 20px;cursor:pointer;box-shadow:4px 4px 0 #141014;display:flex;justify-content:space-between;gap:10px;font:700 17px "DM Sans",sans-serif;width:100%;min-height:52px;align-items:center}
+.row small{font-weight:500;font-size:14px;white-space:nowrap}
+.row[aria-pressed=true]{background:#141014;color:#fff}
+.dots{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px}.dots i{width:30px;height:12px;border:2px solid #141014;border-radius:999px;background:#fff}.dots i.on{background:var(--c)}
+.h3{font-family:var(--f);font-size:calc(var(--fz)*30px);margin:0;line-height:1.05;font-weight:400}
+.card{background:var(--card);color:var(--b);border:2.5px solid #141014;border-radius:22px;padding:16px;box-shadow:5px 5px 0 #141014;width:100%}
+.th-bubblegum .card,.th-sunset .card,.th-matcha .card,.th-soft .card{color:#141014}
+.plan{display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center;text-align:left}
+.plan .ic{width:72px;height:72px;border:2.5px solid #141014;border-radius:16px;background:#ffe3ee;display:grid;place-items:center;font-size:38px}
+.psn{background:var(--c);color:var(--d);border:2.5px solid #141014;border-radius:18px;padding:14px 16px;box-shadow:4px 4px 0 #141014;rotate:-1.5deg;text-align:left;width:100%}
+.psn small{font-weight:700;font-size:13px}.psn p{font:400 18px "Archivo Black",sans-serif;margin-top:4px}
+.small{font-size:13px;font-weight:700}
+.env{width:240px;height:160px;position:relative;cursor:pointer;background:#fff;border:3px solid #141014;border-radius:10px;box-shadow:6px 6px 0 #141014}
+.env::before{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent 49%,#141014 49.5%,transparent 51%),linear-gradient(to top left,transparent 49%,#141014 49.5%,transparent 51%)}
+.env .flap{position:absolute;left:-3px;right:-3px;top:-3px;height:96px;background:var(--c);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .6s}
+.env .seal{position:absolute;left:50%;top:74px;translate:-50% 0;font-size:36px;z-index:2;transition:opacity .3s}
+.env.open .flap{transform:rotateX(180deg)}.env.open .seal{opacity:0}
+.letter{background:#fff;color:#141014;border:3px solid #141014;border-radius:16px;padding:22px;box-shadow:6px 6px 0 #141014;animation:up .5s ease-out;display:grid;gap:12px;text-align:left;font-size:17px;width:100%}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.scr{position:relative;width:100%;max-width:300px;aspect-ratio:4/3;border-radius:18px;overflow:hidden;border:3px solid #141014;background:#fff;color:#141014;display:grid;place-items:center;padding:16px;box-shadow:5px 5px 0 #141014}
+.scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.stk{position:absolute;font-size:30px;z-index:1;animation:bob 3s ease-in-out infinite;pointer-events:none}
+@keyframes bob{50%{translate:0 -8px}}
+.drop{position:absolute;top:-40px;z-index:3;pointer-events:none;animation:fall linear forwards;font-size:26px}
+.drop.cf{width:10px;height:14px;border-radius:2px}
+@keyframes fall{to{transform:translateY(130vh) rotate(540deg)}}
+.music{position:absolute;top:12px;left:50%;translate:-50% 0;z-index:4;background:#141014;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 13px "DM Sans",sans-serif;cursor:pointer;min-height:34px;white-space:nowrap}
+.rsn{background:#fff;color:#141014;border:2.5px solid #141014;border-radius:999px;padding:8px 14px;font:700 14px "DM Sans",sans-serif;cursor:pointer;min-height:42px}
+.rsn[aria-pressed=true]{background:#141014;color:#fff}
+.sc textarea{width:100%;min-height:80px;border:2.5px solid #141014;border-radius:14px;padding:10px 12px;font:16px "DM Sans",sans-serif;background:#fff;color:#141014}
+.story{position:relative;width:min(360px,100%);aspect-ratio:9/16;max-height:80vh;background:#ff3d8b;color:#141014;border:3px solid #141014;border-radius:26px;padding:24px;display:flex;flex-direction:column;gap:16px;overflow:hidden}
+.story .big{font:400 clamp(44px,13vw,64px)/.92 "Archivo Black",sans-serif;text-transform:uppercase}
+.burst{position:absolute;top:14px;right:10px;width:110px;height:110px;background:var(--lime,#c8f53a);clip-path:polygon(50% 0,61% 20%,83% 8%,80% 31%,100% 38%,84% 54%,98% 74%,74% 76%,70% 100%,50% 86%,30% 100%,26% 76%,2% 74%,16% 54%,0 38%,20% 31%,17% 8%,39% 20%);display:grid;place-items:center;font:700 14px "DM Sans",sans-serif;text-align:center;rotate:12deg}
+</style>
+
+<div class="ov" id="storyOv" role="dialog" aria-modal="true" aria-label="Story card" style="background:rgba(20,16,20,.85);align-items:center;justify-content:center;gap:14px;padding:16px">
+  <div class="story" id="story"></div>
+  <p style="color:#fff;margin:0;font-weight:700">screenshot it and post it 📸</p>
+  <button class="btn lime" type="button" id="storyX">done</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+{
+const BASE='https://claude.ai/artifact/2sUu2D9ssMxNUzJSt6tg2q';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=a=>a[Math.floor(Math.random()*a.length)];
+
+const FMT=[['run','💥','straight in','no build-up. just the question.'],['env','💌','love letter','envelope opens, note slides out.'],['scr','🪙','scratch card','they scratch to reveal the ask.'],['rsn','🃏','reasons deck','tap thru why it\'s them.'],['quiz','🧠','pop quiz','questions about you two, then the ask.']];
+const NOB=[['run','🏃','runs away','dodges their thumb every single time.'],['shrink','🤏','shrinks','gets tinier every tap.'],['guilt','🥺','guilt trip','“u sure?” → “like SURE sure?”'],['flip','🔄','turns into yes','tap no, it becomes yes.'],['vanish','👻','ghosts you','oops, the no button left 👻']];
+const TH=[['bubblegum','bubblegum'],['soft','soft girl'],['midnight','midnight'],['arcade','arcade'],['sunset','sunset'],['matcha','matcha']];
+const ST=[['classics','💘🧋✨',['💘','🧋','✨','💌']],['unhinged','🐸🍄🌈',['🐸','🍄','🌈','🦆']],['soft','🍓🎀🧸',['🍓','🎀','🧸','🌷']],['bold','🔥💯👀',['🔥','💯','👀','⚡']],['none','none',[]]];
+const FX=[['hearts','💕 heart rain',['💖','💘','💗','💕']],['confetti','🎉 confetti','cf'],['sparkles','✨ sparkles',['✨','⭐','🌟','💫']],['snacks','🍟 snack rain',['🍟','🧋','🍕','🍩']]];
+const ACTS=['🧋 boba run','🌅 sunset walk','🕹️ arcade night','🍝 pasta date','🎨 paint night','🛍️ thrift trip','🎬 movie night','🌮 taco crawl','⛸️ ice skating','🧺 picnic','🎤 karaoke','🔭 stargazing'];
+const DAYS=['fri','sat','sun','mon','tue','wed','thu'],DAYN={fri:'friday',sat:'saturday',sun:'sunday',mon:'monday',tue:'tuesday',wed:'wednesday',thu:'thursday'},DOW={sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6};
+const TIMES=[['☀️','morning','~10am'],['🌤️','afternoon','~2pm'],['🌅','golden hour','~4:30pm'],['🌆','evening','~7pm'],['🌙','late night','~10pm']];
+const QPRE=['will you go on a date with me?','wanna get boba with me?','date? 👉👈','can I take you out this weekend?'];
+const GUILT=['no 😶','u sure? 🥺','like SURE sure?','my heart 💔','pls 🥺','last chance','ok fine, yes 💖'];
+const REASONS=["i'm seeing someone","i see you as a friend","not dating right now","it's a timing thing","ask me again later 👀","rather not say"];
+const STEPN=["who's it for","how it opens","the no button's personality","your message","the date menu","the look","send it"];
+
+let d={to:'maya',fr:'jordan',q:QPRE[0],yes:'YES 💖',noT:'no 😶',fmt:'env',no:'run',
+ msg:"ok so i've been meaning to ask for like 3 weeks. you make the 8am lab actually bearable and your playlist is unreasonably good. so…",
+ ps:'i already know which boba place 🧋',sm:'link',song:'',acts:[0,1,2,9,10,11],extra:[],days:['fri','sat'],times:[2,3],th:'bubblegum',st:'classics',fx:'hearts',
+ rs:['you laugh at my worst jokes','your playlists are elite','every time we talk I lose track of time'],qz:[['where did we first talk?','8am lab','a party',0],['my go-to boba order?','taro','brown sugar',1]]};
+let songBlob='',cur=0,done=new Set();
+
+/* ---------- link encoding: deflate + base32 so it fits a QR ---------- */
+const A32='abcdefghijklmnopqrstuvwxyz234567';
+const b32=u=>{let o='',v=0,n=0;for(const x of u){v=(v<<8)|x;n+=8;while(n>=5){o+=A32[(v>>>(n-5))&31];n-=5}}if(n)o+=A32[(v<<(5-n))&31];return o};
+const u32=s=>{const o=[];let v=0,n=0;for(const ch of s){v=(v<<5)|A32.indexOf(ch);n+=5;if(n>=8){o.push((v>>>(n-8))&255);n-=8}}return new Uint8Array(o)};
+const pipe=async(bytes,S)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new S('deflate-raw'))).arrayBuffer());
+const pack=o=>{const c={t:o.to,f:o.fr,q:o.q,y:o.yes,n:o.noT,o:o.fmt,b:o.no,m:o.msg,p:o.ps,a:o.acts,x:o.extra,d:o.days,h:o.times,th:o.th,k:o.st,e:o.fx};
+  if(o.sm==='link'&&/^https:\/\//.test(o.song))c.s=o.song;if(o.fmt==='rsn')c.r=o.rs.filter(Boolean);if(o.fmt==='quiz')c.z=o.qz.filter(q=>q[0]);return c};
+const unpack=c=>({to:c.t,fr:c.f,q:c.q,yes:c.y,noT:c.n,fmt:c.o,no:c.b,msg:c.m,ps:c.p,sm:'link',song:c.s||'',acts:c.a||[],extra:c.x||[],days:c.d||[],times:c.h||[],th:c.th,st:c.k,fx:c.e,rs:c.r||[],qz:c.z||[]});
+const encode=async o=>{const raw=new TextEncoder().encode(JSON.stringify(pack(o)));if(window.CompressionStream){try{return 'z'+b32(await pipe(raw,CompressionStream))}catch(_){}}return 'h'+b32(raw)};
+const decode=async h=>{try{let b=u32(h.slice(1));if(h[0]==='z')b=await pipe(b,DecompressionStream);else if(h[0]!=='h')return null;return unpack(JSON.parse(new TextDecoder().decode(b)))}catch(_){return null}};
+
+/* ---------- the invite player ---------- */
+const nextDate=k=>{const t=new Date();t.setHours(12,0,0,0);let n=(DOW[k]-t.getDay()+7)%7;if(n===0)n=7;t.setDate(t.getDate()+n);return t.toLocaleDateString('en-US',{month:'short',day:'numeric'}).toLowerCase()};
+const play=(stage,o,mode)=>{
+  const tok=(stage._t=(stage._t||0)+1),alive=()=>stage._t===tok;
+  if(stage._au){stage._au.pause();stage._au=null}
+  stage.className='stage th-'+(o.th||'bubblegum');stage.innerHTML='<div class="sc"></div>';
+  const sc=stage.querySelector('.sc'),pick={},to=esc(o.to||'you'),fr=esc(o.fr||'someone'),toR=o.to||'you',frR=o.fr||'them';
+  const pos=[['6%','8%'],['9%','84%'],['70%','6%'],['82%','86%']];
+  ((ST.find(s=>s[0]===o.st)||ST[0])[2]).forEach((e,i)=>{const s=document.createElement('span');s.className='stk';s.textContent=e;s.style.top=pos[i][0];s.style.left=pos[i][1];s.style.rotate=(i%2?14:-12)+'deg';s.style.animationDelay=i*.5+'s';stage.appendChild(s)});
+  const blob=mode!=='real'&&o.sm==='upload'&&songBlob?songBlob:'';
+  if(blob){const au=new Audio(blob);au.loop=true;stage._au=au;const m=document.createElement('button');m.className='music';m.type='button';m.textContent='🎵 tap anywhere to play our song';stage.appendChild(m);
+    let on=false;stage.addEventListener('pointerdown',()=>{if(!on&&alive()){on=true;au.play().then(()=>m.textContent='🎵 now playing · tap to mute').catch(()=>{})}},{once:true});
+    m.onclick=e=>{e.stopPropagation();if(au.paused){au.play().catch(()=>{});m.textContent='🎵 now playing · tap to mute'}else{au.pause();m.textContent='🎵 muted · tap to play'}}}
+  const rain=()=>{const f=(FX.find(x=>x[0]===o.fx)||FX[0])[2];for(let i=0;i<32;i++){const s=document.createElement('span');s.className='drop';
+    if(f==='cf'){s.classList.add('cf');s.style.background=R(['#c8f53a','#ff3d8b','#2f6bff','#ffd166','#fff'])}else s.textContent=R(f);
+    s.style.left=Math.random()*100+'%';s.style.animationDuration=(1.8+Math.random()*1.6)+'s';s.style.animationDelay=Math.random()*.7+'s';stage.appendChild(s);setTimeout(()=>s.remove(),4200)}};
+  const set=h=>{sc.className='sc';sc.innerHTML=h};
+  const intro={
+    run:()=>ask(),
+    env:()=>{set(`<span class="pill">from: ${fr} 💌</span><h1 class="t">${to}, you've got mail</h1><div class="env" role="button" tabindex="0" aria-label="Open the envelope"><div class="flap"></div><div class="seal">💘</div></div><span class="pill dk">tap to open ✨</span><p class="small">sealed with questionable courage</p>`);
+      const e=sc.querySelector('.env'),open=()=>{e.classList.add('open');setTimeout(()=>{if(!alive())return;set(`<span class="pill">📬 opened. no going back ✨</span><div class="letter"><p>dear ${to},</p><p>${esc(o.msg)||'i have a question for you…'}</p><p style="text-align:right;font-weight:700">— ${fr} 💘</p></div><button class="B" type="button">keep reading →</button>`);sc.querySelector('.B').onclick=()=>ask()},650)};
+      e.onclick=open;e.onkeydown=k=>{if(k.key==='Enter'||k.key===' ')open()}},
+    scr:()=>{set(`<span class="pill">from: ${fr} 🪙</span><h1 class="t">${to}, scratch this</h1><div class="scr"><p style="font:400 22px 'Archivo Black',sans-serif">${esc(o.q)}</p><canvas></canvas></div><span class="pill dk">use your finger 👆</span>`);
+      const cv=sc.querySelector('canvas'),bx=cv.getBoundingClientRect(),x=cv.getContext('2d');cv.width=bx.width||280;cv.height=bx.height||210;
+      x.fillStyle='#c9c9d1';x.fillRect(0,0,cv.width,cv.height);x.fillStyle='#7d7d8a';x.font='700 20px "DM Sans",sans-serif';x.textAlign='center';x.fillText('✨ scratch me ✨',cv.width/2,cv.height/2+7);
+      let n=0;const go=e=>{if(e.type==='pointermove'&&!e.buttons&&e.pointerType==='mouse')return;const r=cv.getBoundingClientRect();x.globalCompositeOperation='destination-out';x.beginPath();x.arc((e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height,26,0,7);x.fill();
+        if(++n===40){cv.style.transition='opacity .4s';cv.style.opacity=0;setTimeout(()=>{if(alive())ask()},600)}};
+      cv.addEventListener('pointerdown',go);cv.addEventListener('pointermove',go)},
+    rsn:()=>{const rs=(o.rs||[]).filter(Boolean);let i=0;const show=()=>{if(i>=rs.length)return ask();
+        set(`<span class="pill">reason ${i+1} of ${rs.length} 🃏</span><div class="letter" style="text-align:center"><p style="font:400 24px/1.2 'Archivo Black',sans-serif">${esc(rs[i])}</p></div><button class="B" type="button">${i<rs.length-1?'next →':'ok and…? 👀'}</button>`);sc.querySelector('.B').onclick=()=>{i++;show()}};
+      set(`<span class="pill">from: ${fr} 🃏</span><h1 class="t">${to}, i made you a little deck</h1><button class="B" type="button">open it</button>`);sc.querySelector('.B').onclick=show},
+    quiz:()=>{const qz=(o.qz||[]).filter(q=>q[0]);let i=0;const show=()=>{if(i>=qz.length)return ask();const q=qz[i];
+        set(`<span class="pill">question ${i+1} of ${qz.length} 🧠</span><h1 class="t" style="font-size:calc(var(--fz)*30px)">${esc(q[0])}</h1><div class="g2"><button class="tile" type="button" data-a="0">${esc(q[1])}</button><button class="tile" type="button" data-a="1">${esc(q[2])}</button></div><span class="pill dk" id="fb" style="visibility:hidden">.</span>`);
+        sc.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const f=sc.querySelector('#fb');f.style.visibility='visible';f.textContent=+b.dataset.a===+q[3]?R(['correct! you know me 😌','nailed it ✨','ok genius 🧠']):R(['wrong but cute','nope 😭 still cute','close enough']);setTimeout(()=>{if(alive()){i++;show()}},1000)})};
+      set(`<span class="pill">from: ${fr} 🧠</span><h1 class="t">pop quiz, ${to}</h1><p style="font-weight:700">every right answer is me. no pressure.</p><button class="B" type="button">start</button>`);sc.querySelector('.B').onclick=show}};
+  const ask=()=>{
+    set(`<div class="emo">💘</div><h1 class="t">hey ${to}, ${esc(o.q)}</h1>${o.fmt==='run'&&o.msg?`<p style="font-weight:500">${esc(o.msg)}</p>`:''}<button class="Y" type="button" id="y">${esc(o.yes||'YES 💖')}</button><div style="min-height:56px;display:grid;place-items:center"><button class="N" type="button" id="n">${esc(o.noT||'no')}</button></div><div id="nt" style="display:grid;gap:6px;justify-items:center;min-height:70px"><p class="small">no pressure (a little pressure)</p></div>`);
+    const y=sc.querySelector('#y'),n=sc.querySelector('#n'),nt=sc.querySelector('#nt');let t=0;
+    const grow=()=>{y.style.transform=`scale(${Math.min(1+t*.06,1.25)})`};
+    const realNo=()=>{if(!nt.querySelector('.k')){nt.insertAdjacentHTML('beforeend','<button class="k" type="button">honestly, not feeling it</button>');nt.querySelector('.k').onclick=decline}};
+    const status=()=>{nt.querySelector('.small').outerHTML=`<span class="pill dk">${R(['nice try 😌','not today 😌','try again 🙃'])}</span><p class="small">dodged no clicks: ${t}</p>`;if(t>=2)realNo()};
+    const move=()=>{n.style.position='absolute';const W=stage.clientWidth-n.offsetWidth-24,H=stage.clientHeight-n.offsetHeight-24;n.style.left=(12+Math.random()*W)+'px';n.style.top=(60+Math.random()*(H-60))+'px';n.style.zIndex=5;if(n.parentElement!==stage)stage.appendChild(n)};
+    const tryNo=()=>{t++;stage._dodged=t;
+      if(o.no==='run'){move();grow()}
+      else if(o.no==='shrink'){n.style.transform=`scale(${Math.max(1-t*.22,0)})`;grow();if(t>=4)n.style.visibility='hidden'}
+      else if(o.no==='guilt'){n.textContent=GUILT[Math.min(t,GUILT.length-1)];grow();if(t>=GUILT.length-1)n.onclick=yes}
+      else if(o.no==='flip'){n.textContent=o.yes||'YES 💖';n.onclick=yes;n.style.background='var(--c)';n.style.color='var(--d)'}
+      else if(o.no==='vanish'){n.style.opacity=0;n.style.pointerEvents='none'}
+      const keep=sc.querySelector('#nt');if(keep){keep.innerHTML='<p class="small"></p>';status();if(o.no==='vanish'||o.no==='flip')realNo()}};
+    y.onclick=yes;n.onclick=tryNo;
+    if(o.no==='run'||o.no==='vanish')n.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&n.onclick===tryNo)tryNo()})};
+  const decline=()=>{stage.querySelectorAll('.N').forEach(b=>b.remove());let why='';
+    set(`<div class="emo">🫶</div><h1 class="t">that's totally ok</h1><p style="font-weight:500">thanks for being honest. want to tell ${fr} why? totally optional.</p><div class="chips" style="justify-content:center;display:flex;flex-wrap:wrap;gap:8px">${REASONS.map(r=>`<button class="rsn" type="button" aria-pressed="false">${esc(r)}</button>`).join('')}</div><textarea maxlength="200" placeholder="or say it your way (optional)" aria-label="Your reason"></textarea><button class="B w" type="button" id="sn">send my answer to ${fr}</button><button class="k" type="button" id="bk">wait, go back</button>`);
+    sc.querySelectorAll('.rsn').forEach(b=>b.onclick=()=>{sc.querySelectorAll('.rsn').forEach(x=>x.setAttribute('aria-pressed',x===b&&b.getAttribute('aria-pressed')!=='true'));why=b.getAttribute('aria-pressed')==='true'?b.textContent:''});
+    sc.querySelector('#bk').onclick=ask;
+    sc.querySelector('#sn').onclick=async()=>{const note=sc.querySelector('textarea').value.trim();const txt=`not this time 🫶${why?' · '+why:''}${note?' · "'+note+'"':''}`;
+      let copied=false;if(mode==='real'){try{await navigator.clipboard.writeText(txt+' (from your shoot ur shot invite)');copied=true}catch(_){}}
+      set(`<div class="emo">💛</div><h1 class="t">sent with kindness</h1><p style="font-weight:500">${fr} will get your answer${why||note?' and your reason':''}. no awkwardness required.</p><div class="card"><p class="small">what ${fr} sees</p><p>${esc(txt)}</p></div><p class="small">${mode==='real'?(copied?'copied! paste it to '+fr+' (auto-send comes with the real app)':'paste this to '+fr):'in the real app '+fr+' gets this by email instantly'}</p>`)}};
+  const yes=()=>{stage.querySelectorAll('.N').forEach(b=>b.remove());rain();set(`<span class="pill dk">${fr} is screaming rn 📣</span><h1 class="t" style="font-size:calc(var(--fz)*52px)">wait you said yes</h1><span class="pill">it's official official 💖</span><button class="B" type="button">ok what are we doing? →</button>`);sc.querySelector('.B').onclick=()=>menu()};
+  const acts=[...(o.acts||[]).map(i=>ACTS[i]).filter(Boolean),...(o.extra||[])];
+  const dots=k=>`<div class="dots">${[0,1,2].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}<span>&nbsp;${['1 of 3','2 of 3','last bit, promise'][k]}</span></div>`;
+  const menu=()=>{if(!acts.length)return when();set(`${dots(0)}<h1 class="h3">what are we doing?</h1><p style="font-weight:700">${fr} made a menu. you pick 👇</p><div class="g2">${acts.map(a=>{const m=a.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);return `<button class="tile" type="button" data-v="${esc(a)}"><span>${m?m[1]:'✨'}</span>${esc(m?m[2]:a)}</button>`}).join('')}<button class="tile" type="button" data-v="you pick 🤷" style="background:transparent;border-style:dashed"><span>🤷</span>you pick</button></div><button class="B" type="button" id="nx" disabled style="opacity:.5">next →</button>`);
+    sc.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{sc.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));pick.act=b.dataset.v;const nx=sc.querySelector('#nx');nx.disabled=false;nx.style.opacity=1});
+    sc.querySelector('#nx').onclick=when};
+  const when=()=>{const ds=o.days||[],ts=(o.times||[]).map(i=>TIMES[i]).filter(Boolean);if(!ds.length&&!ts.length)return finish();
+    set(`${dots(2)}${pick.act?`<span class="pill" style="justify-self:start;rotate:-3deg">${esc(pick.act)}, locked</span>`:''}${ds.length?`<h1 class="h3" style="justify-self:start">which day?</h1><div class="g3">${ds.map(k=>`<button class="tile" type="button" data-d="${k}">${DAYN[k]}<small>${nextDate(k)}</small></button>`).join('')}<button class="tile" type="button" data-d="">you pick<small>🤷</small></button></div>`:''}${ts.length?`<h1 class="h3" style="justify-self:start">what time?</h1>${ts.map((x,i)=>`<button class="row" type="button" data-t="${i}"><span>${x[0]} ${x[1]}</span><small>${x[2]}</small></button>`).join('')}<button class="row" type="button" data-t="-1"><span>you pick 🤷</span><small>surprise me</small></button>`:''}<button class="B" type="button" id="lk">lock it in 🔒</button>`);
+    sc.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{sc.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));pick.day=b.dataset.d?DAYN[b.dataset.d]+', '+nextDate(b.dataset.d):'you pick'});
+    sc.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sc.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));const i=+b.dataset.t;pick.time=i<0?'you pick':ts[i][0]+' '+ts[i][1]+' · '+ts[i][2]});
+    sc.querySelector('#lk').onclick=finish};
+  const finish=()=>{rain();const a=pick.act||'',m=a.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+    const song=o.sm==='link'&&/^https:\/\//.test(o.song||'')?`<a class="B w" style="display:grid;place-items:center;text-decoration:none;font:700 18px 'DM Sans',sans-serif" href="${esc(o.song)}" target="_blank" rel="noopener">▶ play our song</a>`:'';
+    set(`<h1 class="t" style="justify-self:start">it's a date 💖</h1><div class="card plan"><div class="ic">${m?m[1]:'💘'}</div><div><p style="font:400 22px 'Archivo Black',sans-serif">${esc(m?m[2]:(a||'something fun'))}</p><p style="font-weight:700">${esc(pick.day||'')}</p><p>${esc(pick.time||'')}</p></div></div>${o.ps?`<div class="psn"><small>p.s. from ${fr}</small><p>${esc(o.ps)}</p></div>`:''}${song}<button class="B" type="button" id="sa">send my answer to ${fr} 💌</button><p class="small" id="sn">${fr} gets it instantly. act natural.</p><button class="k" type="button" id="sty">make a story card 📸</button>`);
+    sc.className='sc left';
+    sc.querySelector('#sa').onclick=async()=>{const txt=`YES 💖 ${[pick.act,pick.day,pick.time].filter(Boolean).join(' · ')}`;
+      if(mode==='real'){try{await navigator.clipboard.writeText(txt+' (from your shoot ur shot invite)');sc.querySelector('#sn').textContent='copied! paste it to '+frR+' (auto-send comes with the real app)'}catch(_){sc.querySelector('#sn').textContent=txt}}
+      else sc.querySelector('#sn').textContent='in the real app '+frR+' gets an email right now: “'+txt+'”'};
+    sc.querySelector('#sty').onclick=()=>story(toR,pick,stage._dodged||0)};
+  (intro[o.fmt]||intro.run)();
+};
+const story=(to,p,n)=>{const a=p.act||'',m=a.match(/^(\p{Extended_Pictographic}️?)\s*(.*)$/u);
+  $('#story').innerHTML=`<span class="pill" style="align-self:flex-start;color:#141014">shoot ur shot 💘</span><div class="burst">it's<br>official ✨</div><div class="big">${esc(to)}<br>said<br>yes 🎉</div><div class="card" style="color:#141014"><p class="small" style="opacity:.7">the plan</p><p style="font:400 22px 'Archivo Black',sans-serif">${m?m[1]:'💘'} ${esc(m?m[2]:(a||'something fun'))}</p><p style="font-weight:700">${esc([(p.day||'').split(',')[0],(p.time||'').split(' · ')[0]].filter(Boolean).join(' · '))}</p></div>${n?`<p style="font-weight:700"><span class="pill" style="text-decoration:line-through;color:#141014">no 😶</span> after ${n} dodged no ${n===1?'click':'clicks'}</p>`:''}<p class="small" style="margin-top:auto;text-align:center">make yours at shootyourshot</p>`;
+  $('#storyOv').classList.add('on')};
+$('#storyX').onclick=()=>$('#storyOv').classList.remove('on');
+
+/* ---------- builder ---------- */
+const prev=$('#prev');let tmr;
+const refresh=()=>{clearTimeout(tmr);tmr=setTimeout(()=>{play(prev,d,'preview');summaries();makeLink()},200)};
+const tog=(arr,x)=>{const i=arr.indexOf(x);i<0?arr.push(x):arr.splice(i,1)};
+const chips=(el,items,on,tap,lab=x=>esc(x))=>{const b=$(el);b.innerHTML=items.map((x,i)=>`<button type="button" class="chip" data-i="${i}" aria-pressed="${on(x,i)}">${lab(x,i)}</button>`).join('');b.onclick=e=>{const t=e.target.closest('[data-i]');if(t){tap(items[+t.dataset.i],+t.dataset.i);draw();refresh()}}};
+const cards=(el,items,key)=>{const b=$(el);b.innerHTML=items.map(([v,e,t,s])=>`<button type="button" class="oc" data-v="${v}" aria-pressed="${d[key]===v}"><span class="thumb">${e}</span><b>${t}${d[key]===v?' ✓':''}</b><small>${s}</small></button>`).join('');b.onclick=e=>{const t=e.target.closest('[data-v]');if(t){d[key]=t.dataset.v;draw();refresh()}}};
+const fmtExtra=()=>{const b=$('#fmtExtra');
+  if(d.fmt==='rsn')b.innerHTML=`<span class="lab">your reasons (up to 4)</span>`+[0,1,2,3].map(i=>`<input type="text" data-r="${i}" maxlength="80" placeholder="reason ${i+1}" value="${esc(d.rs[i]||'')}" aria-label="Reason ${i+1}">`).join('');
+  else if(d.fmt==='quiz')b.innerHTML=`<span class="lab">your quiz (question, two answers, pick the right one)</span>`+[0,1,2].map(i=>{const q=d.qz[i]||['','','',0];return `<div class="qrow"><input type="text" data-q="${i}" data-f="0" maxlength="60" placeholder="question ${i+1}" value="${esc(q[0])}" aria-label="Question ${i+1}"><input type="text" data-q="${i}" data-f="1" maxlength="30" placeholder="answer a" value="${esc(q[1])}" aria-label="Answer A"><input type="text" data-q="${i}" data-f="2" maxlength="30" placeholder="answer b" value="${esc(q[2])}" aria-label="Answer B"></div><div class="chips"><button type="button" class="chip" data-c="${i}" data-a="0" aria-pressed="${+q[3]===0}">a is right</button><button type="button" class="chip" data-c="${i}" data-a="1" aria-pressed="${+q[3]===1}">b is right</button></div>`}).join('');
+  else b.innerHTML=''};
+$('#fmtExtra').addEventListener('input',e=>{const t=e.target;if(t.dataset.r)d.rs[+t.dataset.r]=t.value;if(t.dataset.q){const i=+t.dataset.q;d.qz[i]=d.qz[i]||['','','',0];d.qz[i][+t.dataset.f]=t.value}refresh()});
+$('#fmtExtra').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const i=+b.dataset.c;d.qz[i]=d.qz[i]||['','','',0];d.qz[i][3]=+b.dataset.a;fmtExtra();refresh()});
+let lastFmt='';
+const draw=()=>{
+  cards('#fmt',FMT,'fmt');cards('#noB',NOB,'no');if(lastFmt!==d.fmt){fmtExtra();lastFmt=d.fmt}
+  chips('#qPre',QPRE,x=>d.q===x,x=>{d.q=x;$('#q').value=x});
+  const all=[...ACTS,...d.extra];
+  chips('#acts',all,(x,i)=>i<ACTS.length?d.acts.includes(i):true,(x,i)=>{if(i<ACTS.length)tog(d.acts,i);else d.extra.splice(i-ACTS.length,1)},(x,i)=>esc(x)+(i>=ACTS.length?' ✕':''));
+  $('#aCount').textContent=`what we could do · ${d.acts.length+d.extra.length} picked`;
+  chips('#days',DAYS,x=>d.days.includes(x),x=>tog(d.days,x));
+  chips('#times',TIMES,(x,i)=>d.times.includes(i),(x,i)=>tog(d.times,i),x=>x[0]+' '+x[1]);
+  $('#th').innerHTML=TH.map(([k,l])=>`<button type="button" class="tc" data-th="${k}" aria-pressed="${d.th===k}"><span class="mini stage th-${k}" style="padding:6px"><span style="font-family:var(--f);color:var(--b);font-size:calc(var(--fz)*13px)">date? 👉👈</span><i style="background:var(--c);color:var(--d)">yes</i></span>${l}${d.th===k?' ✓':''}</button>`).join('');
+  chips('#st',ST,x=>d.st===x[0],x=>d.st=x[0],x=>x[1]+(x[0]!=='none'?' '+x[0]:''));
+  chips('#fx',FX,x=>d.fx===x[0],x=>d.fx=x[0],x=>x[1]);
+};
+$('#th').onclick=e=>{const t=e.target.closest('[data-th]');if(t){d.th=t.dataset.th;draw();refresh()}};
+const summaries=()=>{const s=[`for ${d.to||'?'} · from ${d.fr||'?'} · "${d.q}" · ${d.yes} / ${d.noT}`,(FMT.find(x=>x[0]===d.fmt)||[])[2]||'',(NOB.find(x=>x[0]===d.no)||[])[2]||'',`"${(d.msg||'').slice(0,48)}…"${d.ps?' · p.s.':''}${d.song||songBlob?' + song':''}`,
+  [...d.acts.map(i=>ACTS[i].split(' ')[0]),...d.extra.map(x=>x.split(' ')[0])].join(' ')+' · '+(d.days.join(', ')||'any day')+' · '+(d.times.map(i=>TIMES[i][1]).join(', ')||'any time'),
+  `${d.th} · ${d.st} stickers · ${(FX.find(x=>x[0]===d.fx)||[])[1]||''}`,d.em?`answers go to ${d.em}`:'link + QR code ready'];
+  document.querySelectorAll('.step').forEach((el,i)=>{el.querySelector('.sum').textContent=s[i]});
+  $('#seesT').textContent=`this is what ${d.to||'they'} sees`;$('#ovT').textContent=`previewing as ${d.to||'them'} 👀`};
+const goStep=i=>{cur=Math.max(0,Math.min(6,i));document.querySelectorAll('.step').forEach((el,k)=>{el.classList.toggle('open',k===cur);el.classList.toggle('done',done.has(k)&&k!==cur);
+    el.querySelector('.num').textContent=done.has(k)&&k!==cur?'✓':k+1;el.querySelector('.tag').textContent=k===cur?"you're here":'edit'});
+  $('#segs').innerHTML=[0,1,2,3,4,5,6].map(k=>`<i class="${k<=cur?'on':''}"></i>`).join('');$('#progT').textContent=`step ${cur+1} of 7 · ${STEPN[cur]}`};
+document.querySelectorAll('.step').forEach((el,k)=>{el.querySelector('.sh').onclick=()=>{goStep(k);el.scrollIntoView({behavior:'smooth',block:'start'})};
+  el.querySelectorAll('[data-next]').forEach(b=>b.onclick=()=>{done.add(k);goStep(k+1);document.querySelectorAll('.step')[cur].scrollIntoView({behavior:'smooth',block:'start'})});
+  el.querySelectorAll('[data-prev]').forEach(b=>b.onclick=()=>{goStep(k-1);document.querySelectorAll('.step')[cur].scrollIntoView({behavior:'smooth',block:'start'})})});
+$('#sendIt').onclick=()=>{for(let k=0;k<6;k++)done.add(k);goStep(6);document.querySelectorAll('.step')[6].scrollIntoView({behavior:'smooth',block:'start'})};
+['to','fr','q','yes','noT','msg','ps','song','em'].forEach(k=>{const el=$('#'+k);el.value=d[k]||'';el.addEventListener('input',()=>{d[k]=el.value;if(k==='q')draw();if(k==='msg')$('#msgN').textContent=`keep it cute, keep it short · ${el.value.length} / 300`;refresh()})});
+$('#msgN').textContent=`keep it cute, keep it short · ${d.msg.length} / 300`;
+document.querySelectorAll('[data-sm]').forEach(b=>b.onclick=()=>{d.sm=b.dataset.sm;document.querySelectorAll('[data-sm]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#smLink').style.display=d.sm==='link'?'':'none';$('#smUp').style.display=d.sm==='upload'?'':'none';refresh()});
+$('#songFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(songBlob)URL.revokeObjectURL(songBlob);songBlob=URL.createObjectURL(f);const a=$('#songAudio');a.src=songBlob;a.hidden=false;refresh()};
+$('#addAct').onclick=()=>{const v=$('#newAct').value.trim();if(v&&!d.extra.includes(v)&&d.extra.length<6){d.extra.push(v);$('#newAct').value='';draw();refresh()}};
+$('#newAct').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#addAct').click()}});
+$('#surprise').onclick=()=>{d.fmt=R(FMT)[0];d.no=R(NOB)[0];d.th=R(TH)[0];d.st=R(ST.slice(0,4))[0];d.fx=R(FX)[0];d.q=R(QPRE);$('#q').value=d.q;draw();refresh()};
+
+/* ---------- link + QR ---------- */
+let link='',lt;
+const makeLink=()=>{clearTimeout(lt);lt=setTimeout(async()=>{link=BASE+'#'+await encode(d);$('#link').textContent=link;
+  try{const q=qrcode(0,'L');q.addData(link);q.make();$('#qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(_){$('#qr').innerHTML='<p class="hint">QR needs a shorter invite, trim the note a bit</p>'}},250)};
+const copy=async(txt,ok)=>{try{await navigator.clipboard.writeText(txt);$('#cpNote').textContent=ok}catch(_){$('#cpNote').textContent='select the link above and copy it'}};
+$('#cpL').onclick=()=>copy(link,'copied! 🔗 paste it in their DMs');
+$('#cpT').onclick=()=>copy(`ok don't laugh but i made u something 👉 ${link}`,'copied with a text 💬 paste it in their DMs');
+
+/* ---------- previews ---------- */
+const openOv=()=>{$('#ov').classList.add('on');play($('#big'),d,'preview');$('#ovX').focus()};
+const closeOv=()=>{$('#ov').classList.remove('on');const b=$('#big');if(b._au)b._au.pause();b._t=(b._t||0)+1;b.innerHTML=''};
+$('#fullBtn').onclick=openOv;$('#fullBtn2').onclick=openOv;$('#fab').onclick=openOv;$('#ovX').onclick=closeOv;$('#ovB').onclick=closeOv;$('#ovR').onclick=()=>play($('#big'),d,'preview');
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeOv();$('#storyOv').classList.remove('on')}});
+
+/* ---------- route: builder or the real invite ---------- */
+const route=async()=>{const h=location.hash.slice(1);const o=/^[zh][a-z2-7]+$/.test(h)?await decode(h):null;
+  if(o){document.body.classList.add('recv');document.title='you have an invite 💌';play($('#real'),o,'real')}
+  else{document.body.classList.remove('recv');draw();goStep(0);refresh()}};
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
