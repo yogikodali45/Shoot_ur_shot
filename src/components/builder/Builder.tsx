@@ -129,6 +129,7 @@ export function Builder() {
       default:
         return (
           <SendStep
+            config={played}
             email={email}
             setEmail={setEmail}
             valid={valid.success}

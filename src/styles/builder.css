@@ -64,3 +64,6 @@ textarea.field{min-height:92px;resize:vertical}
 .ovbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:2.5px solid var(--ink);background:#fff;font-weight:700}
 .ov .stage{flex:1;border-radius:0;min-height:0}
 .ovfoot{display:flex;gap:10px;justify-content:center;padding:10px;background:#fff;border-top:2.5px solid var(--ink)}
+.linkbox{font:15px/1.4 ui-monospace,monospace;font-weight:700;background:var(--blush);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;user-select:all}
+.qr{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:12px;box-shadow:4px 4px 0 var(--pink);display:grid;gap:8px;justify-items:center;text-align:center;font-size:14px;font-weight:700;max-width:260px}
+.qr img{width:100%;height:auto;display:block}
