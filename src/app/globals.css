@@ -1,48 +1,56 @@
 @import "tailwindcss";
+@import "../styles/builder.css";
+@import "../styles/invite.css";
 
-/* light theme only (no dark mode) */
+/* design tokens · light theme only (no dark mode) */
 @theme {
   --color-pink: #ff3d8b;
   --color-ink: #141014;
   --color-lime: #c8f53a;
   --color-blush: #ffe3ee;
-  --font-display: var(--font-archivo-black);
-  --font-sans: var(--font-dm-sans);
+  --color-blush-2: #ffd1e3;
+  --color-soft: #6b5561;
+  --font-display: var(--font-archivo-black), Impact, sans-serif;
+  --font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --shadow-hard: 5px 5px 0 #141014;
   --shadow-hard-sm: 3px 3px 0 #141014;
   --shadow-hard-pink: 5px 5px 0 #ff3d8b;
 }
 
-html {
+:root {
   color-scheme: light;
+  --bg: var(--color-blush);
+  --ink: var(--color-ink);
+  --soft: var(--color-soft);
+  --pink: var(--color-pink);
+  --lime: var(--color-lime);
+  --blush: var(--color-blush-2);
+  --display: var(--font-archivo-black), Impact, sans-serif;
+  --body: var(--font-dm-sans), system-ui, sans-serif;
 }
+
+* { min-width: 0; }
 
 body {
-  background: var(--color-blush);
-  color: var(--color-ink);
-  font-family: var(--font-sans), system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 var(--body);
+  overflow-x: clip;
 }
 
-input,
-textarea,
-select {
-  font-size: 16px; /* prevents iOS zoom */
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0;
 }
 
-:focus-visible {
-  outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
-}
+button, input, textarea { font: inherit; color: inherit; }
+input, textarea, select { font-size: 16px; } /* prevents iOS zoom */
 
-@keyframes wobble {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(6deg); }
-}
-.animate-wobble { animation: wobble 2.4s ease-in-out infinite; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

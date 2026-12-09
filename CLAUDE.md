@@ -10,7 +10,9 @@ This file is the source of truth for the project. Read it fully before writing c
 
 - Done: free accounts created on **GitHub, Vercel, Supabase, Brevo, Cloudflare**. A GitHub repo exists for this project.
 - Done (outside this repo): UI design in Claude Design (27 screens, PDF `shoot_ur_shot_1.pdf`), and a working single-file HTML prototype (`docs/ask-out-prototype.html`) that contains the full builder + invite player logic.
-- Next: **Phase 0** (scaffold Next.js app, connect repo to Vercel, deploy a hello page).
+- Done: **Phase 0** (Next.js scaffold on Vercel, repo `yogikodali45/Shoot_ur_shot`, Vercel project `sus`).
+- Done: **Phase 1** (builder + invite player, preview only; send step shows email + 18+ box, link/QR come in Phase 2).
+- Next: **Phase 2** (Supabase tables, `POST /api/invites`, `/i/[slug]`, QR).
 
 Open items to confirm with the owner when relevant:
 - Repo name and final app name / `.vercel.app` subdomain.
@@ -231,14 +233,14 @@ Already-answered invites show a friendly "you already answered 💌" screen.
 ### Phase 0 — Accounts + empty app
 - [x] Free accounts: GitHub, Vercel, Supabase, Brevo, Cloudflare
 - [x] `create-next-app` with TypeScript, Tailwind, App Router, ESLint; push to the repo
-- [ ] Connect repo to Vercel (auto deploy on push)
+- [x] Connect repo to Vercel (auto deploy on push)
 - [x] `.env.example` with the variable names (real values go in Vercel env vars)
 Done when: a branded "hello" page loads at the `.vercel.app` URL.
 
 ### Phase 1 — Builder + invite screens (no backend)
-- [ ] Design tokens in Tailwind config, fonts via `next/font`
-- [ ] 7-step builder per 6.1 with live phone preview (desktop) and full-screen preview (mobile)
-- [ ] Invite player components per 6.2, all 5 reveal styles, 5 No personalities, decline path, 6 themes, stickers, celebrations
+- [x] Design tokens in Tailwind config, fonts via `next/font`
+- [x] 7-step builder per 6.1 with live phone preview (desktop) and full-screen preview (mobile)
+- [x] Invite player components per 6.2, all 5 reveal styles, 5 No personalities, decline path, 6 themes, stickers, celebrations
 Done when: you can build an invite and play it in the preview on the live site.
 
 ### Phase 2 — Save invites, short links, QR
