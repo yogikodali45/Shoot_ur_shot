@@ -12,7 +12,8 @@ This file is the source of truth for the project. Read it fully before writing c
 - Done (outside this repo): UI design in Claude Design (27 screens, PDF `shoot_ur_shot_1.pdf`), and a working single-file HTML prototype (`docs/ask-out-prototype.html`) that contains the full builder + invite player logic.
 - Done: **Phase 0** (Next.js scaffold on Vercel, repo `yogikodali45/Shoot_ur_shot`, Vercel project `sus`).
 - Done: **Phase 1** (builder + invite player, preview only; send step shows email + 18+ box, link/QR come in Phase 2).
-- Next: **Phase 2** (Supabase tables, `POST /api/invites`, `/i/[slug]`, QR).
+- Done: **Phase 2** (invites saved in Supabase, short links, QR, OG preview).
+- Next: **Phase 3** (record answers).
 
 Open items to confirm with the owner when relevant:
 - Repo name and final app name / `.vercel.app` subdomain.
@@ -245,9 +246,9 @@ Done when: you can build an invite and play it in the preview on the live site.
 
 ### Phase 2 — Save invites, short links, QR
 - [x] Supabase tables + RLS (no public policies) — `supabase/schema.sql`, run in SQL Editor
-- [ ] `POST /api/invites` with zod + Turnstile + rate limit; slug generator
-- [ ] `/i/[slug]` loads config server-side and plays it
-- [ ] QR code + save QR; Open Graph image for link previews in DMs
+- [x] `POST /api/invites` with zod + Turnstile + rate limit; slug generator
+- [x] `/i/[slug]` loads config server-side and plays it
+- [x] QR code + save QR; Open Graph image for link previews in DMs
 Done when: scanning the QR with a phone plays the invite.
 
 ### Phase 3 — Record answers
