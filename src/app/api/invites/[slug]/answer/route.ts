@@ -72,7 +72,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         a.answer === "yes"
           ? yesEmail({ to, activity: a.activity, day: a.day, time: a.time, dodged: a.dodgedNo, link })
           : noEmail({ to, reasonChip: a.reasonChip, reasonText: a.reasonText, link });
-      await sendEmail({ to: invite.sender_email, ...mail });
+      const sent = await sendEmail({ to: invite.sender_email, ...mail });
+      // record the answer email (logged only if the columns aren't added yet)
+      const { error: logErr } = await db
+        .from("invites")
+        .update({ email_status: sent ? "sent" : "failed", email_sent_at: sent ? new Date().toISOString() : null })
+        .eq("id", invite.id);
+      if (logErr) console.error("email log failed", logErr.code, logErr.message);
     }
 
     return NextResponse.json({ ok: true });

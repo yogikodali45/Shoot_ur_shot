@@ -15,8 +15,14 @@ create table if not exists public.invites (
   open_count int not null default 0,
   first_opened_at timestamptz,
   created_at timestamptz not null default now(),
-  answered_at timestamptz
+  answered_at timestamptz,
+  email_sent_at timestamptz,
+  email_status text check (email_status in ('sent', 'failed'))
 );
+
+-- added after launch: when the "they answered" email went to the sender
+alter table public.invites add column if not exists email_sent_at timestamptz;
+alter table public.invites add column if not exists email_status text check (email_status in ('sent', 'failed'));
 
 create table if not exists public.responses (
   id uuid primary key default gen_random_uuid(),
