@@ -13,7 +13,9 @@ This file is the source of truth for the project. Read it fully before writing c
 - Done: **Phase 0** (Next.js scaffold on Vercel, repo `yogikodali45/Shoot_ur_shot`, Vercel project `sus`).
 - Done: **Phase 1** (builder + invite player, preview only; send step shows email + 18+ box, link/QR come in Phase 2).
 - Done: **Phase 2** (invites saved in Supabase, short links, QR, OG preview).
-- Next: **Phase 3** (record answers).
+- Done: **Phase 3** (answers saved, open tracking).
+- In test: **Phase 4** (Brevo emails; env vars set in Vercel).
+- Next: **Phase 5** (songs).
 
 Open items to confirm with the owner when relevant:
 - Repo name and final app name / `.vercel.app` subdomain.
