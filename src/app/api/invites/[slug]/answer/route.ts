@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { DECLINE_REASONS } from "@/lib/invite-config";
+import { sendEmail } from "@/lib/email/brevo";
+import { noEmail, yesEmail } from "@/lib/email/templates";
 import { supabaseAdmin } from "@/lib/server/supabase";
 
 const SLUG_RE = /^[a-z0-9-]{3,40}$/;
@@ -37,7 +39,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
   try {
     const db = supabaseAdmin();
-    const { data: invite } = await db.from("invites").select("id, status").eq("slug", slug).maybeSingle();
+    const { data: invite } = await db.from("invites").select("id, status, sender_email, manage_token, config").eq("slug", slug).maybeSingle();
     if (!invite || invite.status === "removed") return fail(404, "invite not found");
     if (invite.status !== "waiting") return fail(409, "already answered");
 
@@ -61,7 +63,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       .update({ status: a.answer, answered_at: new Date().toISOString() })
       .eq("id", invite.id);
 
-    // Phase 4: email the sender here
+    // email the sender (never blocks the receiver's answer if it fails)
+    if (invite.sender_email) {
+      const base = (process.env.NEXT_PUBLIC_APP_URL || new URL(request.url).origin).replace(/\/$/, "");
+      const link = `${base}/answers/${slug}?t=${encodeURIComponent(invite.manage_token)}`;
+      const to = String((invite.config as { to?: string })?.to || "they");
+      const mail =
+        a.answer === "yes"
+          ? yesEmail({ to, activity: a.activity, day: a.day, time: a.time, dodged: a.dodgedNo, link })
+          : noEmail({ to, reasonChip: a.reasonChip, reasonText: a.reasonText, link });
+      await sendEmail({ to: invite.sender_email, ...mail });
+    }
 
     return NextResponse.json({ ok: true });
   } catch (e) {
