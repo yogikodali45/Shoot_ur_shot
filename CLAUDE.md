@@ -244,7 +244,7 @@ Done when: a branded "hello" page loads at the `.vercel.app` URL.
 Done when: you can build an invite and play it in the preview on the live site.
 
 ### Phase 2 — Save invites, short links, QR
-- [ ] Supabase tables + RLS (no public policies)
+- [x] Supabase tables + RLS (no public policies) — `supabase/schema.sql`, run in SQL Editor
 - [ ] `POST /api/invites` with zod + Turnstile + rate limit; slug generator
 - [ ] `/i/[slug]` loads config server-side and plays it
 - [ ] QR code + save QR; Open Graph image for link previews in DMs
