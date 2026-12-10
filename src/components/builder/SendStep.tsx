@@ -167,6 +167,9 @@ export function SendStep({
           <button className="btn dark" type="button" onClick={onWatch}>
             👀 watch it as them
           </button>
+          <a className="btn" href="/answers">
+            🎯 my answers
+          </a>
           <button
             className="btn"
             type="button"

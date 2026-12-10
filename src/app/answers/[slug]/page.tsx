@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { splitEmoji } from "@/lib/invite-config";
 import { getInviteForOwner } from "@/lib/server/answers";
+import { AnswerActions } from "@/components/answers/AnswerActions";
 
 // private, per-request page (token in the URL)
 export const instant = false;
@@ -80,7 +81,18 @@ export default async function AnswerPage({ params, searchParams }: Props) {
           </>
         )}
 
-        <p className="small" style={{ opacity: 0.7 }}>full answers page with story card + calendar coming soon</p>
+        <AnswerActions
+          slug={inv.slug}
+          token={t ?? ""}
+          config={inv.config}
+          createdAt={inv.createdAt}
+          answeredAt={inv.answeredAt}
+          yes={
+            r?.answer === "yes"
+              ? { activity: r.activity ?? "", day: r.day ?? "", time: r.time ?? "", dodged: r.dodged_no }
+              : null
+          }
+        />
         <Link className="btn lime" href="/" style={{ justifySelf: "start" }}>+ new invite</Link>
       </div>
     </main>

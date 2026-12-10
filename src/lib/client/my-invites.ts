@@ -20,3 +20,17 @@ export function saveInvite(inv: SavedInvite) {
     /* private mode / storage full: the email link still works */
   }
 }
+
+export function forgetInvite(slug: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(loadInvites().filter((x) => x.slug !== slug)));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** remember an invite opened from an email link so it shows in the list on this phone */
+export function rememberToken(slug: string, manageToken: string, to: string, createdAt: string) {
+  if (loadInvites().some((x) => x.slug === slug)) return;
+  saveInvite({ slug, manageToken, to, createdAt });
+}

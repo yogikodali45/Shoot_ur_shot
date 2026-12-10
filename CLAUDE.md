@@ -15,7 +15,9 @@ This file is the source of truth for the project. Read it fully before writing c
 - Done: **Phase 2** (invites saved in Supabase, short links, QR, OG preview).
 - Done: **Phase 3** (answers saved, open tracking).
 - Done: **Phase 4** (Brevo YES/NO emails with private answers link).
-- Next: **Phase 5** (songs).
+- Done: **Phase 5** (songs: links only for launch).
+- Done: **Phase 6** (answers page).
+- Next: **Phase 7** (safety + launch).
 
 Open items to confirm with the owner when relevant:
 - Repo name and final app name / `.vercel.app` subdomain.
@@ -268,7 +270,7 @@ Done when: an answer lands in the sender's inbox within a minute.
 Done when: both play on a real phone.
 
 ### Phase 6 — Answers page
-- [ ] `/answers` via token + localStorage list; detail pages; story card; `.ics`; delete invite
+- [x] `/answers` via token + localStorage list; detail pages; story card; `.ics`; delete invite
 Done when: the sender sees every invite's status from the email link or the same phone.
 
 ### Phase 7 — Safety + launch

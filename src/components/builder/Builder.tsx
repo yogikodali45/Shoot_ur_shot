@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   CELEBRATIONS,
@@ -163,6 +164,9 @@ export function Builder() {
           </div>
         </div>
         <div className="acts">
+          <Link className="btn" href="/answers" aria-label="My answers">
+            🎯
+          </Link>
           <button className="btn" type="button" onClick={surprise}>
             🎲 surprise me
           </button>
