@@ -56,15 +56,23 @@ async function create(request: Request) {
   // rate limit: 5 invites per hour per IP
   const key = hashKey(ip);
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count, error: countErr } = await db
+  // not a HEAD request: HEAD responses have no body, which hides the real error
+  const { count, error: countErr, status } = await db
     .from("rate_limits")
-    .select("id", { count: "exact", head: true })
+    .select("id", { count: "exact" })
+    .limit(1)
     .eq("action", "create_invite")
     .eq("key", key)
     .gte("created_at", since);
   if (countErr) {
-    console.error("rate limit check failed", countErr.code, countErr.message);
-    return fail(500, `database issue (${countErr.code || countErr.message}). did the schema.sql run, and is the key the secret/service_role one?`);
+    console.error("rate limit check failed", status, countErr.code, countErr.message, countErr.hint);
+    const why =
+      status === 401 || status === 403
+        ? "Supabase rejected the key. use the secret / service_role key"
+        : status === 404 || countErr.code === "42P01" || countErr.code === "PGRST205"
+          ? "table not found. run schema.sql in this same Supabase project"
+          : `${status} ${countErr.code} ${countErr.message}`.trim();
+    return fail(500, `database issue: ${why}`);
   }
   if ((count ?? 0) >= LIMIT_PER_HOUR) return fail(429, "whoa, that's a lot of shots. try again in an hour 😅");
   await db.from("rate_limits").insert({ key, action: "create_invite" });
