@@ -251,7 +251,7 @@ export function MessageStep({
         ) : (
           <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
             <div className="upl">
-              <label className="drop">
+              <label className="songdrop">
                 <input
                   type="file"
                   accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg"
