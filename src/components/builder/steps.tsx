@@ -15,7 +15,7 @@ import {
   type InviteConfig,
   type QuizQuestion,
 } from "@/lib/invite-config";
-import { SONG_UPLOAD } from "@/lib/song";
+import { SONG_UPLOAD, songType } from "@/lib/song";
 import { SongLinkCard } from "./SongLinkCard";
 import { Chip, Field, OptionCards, toggle } from "./ui";
 
@@ -179,8 +179,7 @@ export function MessageStep({
   const onFile = (f: File | undefined) => {
     setUploadErr("");
     if (!f) return;
-    if (!f.type.startsWith("audio/")) return setUploadErr("that's not an audio file 🙃");
-    if (!(SONG_UPLOAD.types as readonly string[]).includes(f.type)) return setUploadErr("use an mp3, m4a, wav or ogg file 🎵");
+    if (!songType(f)) return setUploadErr("use an mp3, m4a, wav or ogg file 🎵");
     if (f.size > SONG_UPLOAD.maxBytes) return setUploadErr("keep it under 1 MB (about 30 seconds)");
     const url = URL.createObjectURL(f);
     const probe = new Audio();
@@ -252,7 +251,19 @@ export function MessageStep({
         ) : (
           <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
             <div className="upl">
-              <input type="file" accept="audio/*" aria-label="Upload an audio clip" onChange={(e) => onFile(e.target.files?.[0])} />
+              <label className="drop">
+                <input
+                  type="file"
+                  accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg"
+                  onChange={(e) => {
+                    onFile(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <span aria-hidden>🎵</span>
+                <b>{songSrc ? "pick a different clip" : "tap to pick a clip"}</b>
+                <small>mp3 / m4a, up to 30s</small>
+              </label>
               {songSrc && (
                 <>
                   <audio src={songSrc} controls />
@@ -268,7 +279,8 @@ export function MessageStep({
               </p>
             )}
             <p className="hint">
-              mp3, up to 30s and 1 MB. plays in the background while they answer (after their first tap).
+              up to 30s and 1 MB. plays in the background while they answer (after their first tap). on iphone
+              it opens the Files app: apple music songs can&apos;t be picked, so save a clip (or a voice memo) to Files first.
             </p>
           </div>
         )}

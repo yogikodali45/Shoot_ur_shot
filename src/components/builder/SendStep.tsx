@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import type { InviteConfig } from "@/lib/invite-config";
 import { saveInvite } from "@/lib/client/my-invites";
+import { songType } from "@/lib/song";
 import { Turnstile } from "./Turnstile";
 import { Field } from "./ui";
 
@@ -53,7 +54,7 @@ export function SendStep({
           email,
           agree,
           turnstileToken: token,
-          songUpload: songFile ? { type: songFile.type, size: songFile.size } : null,
+          songUpload: songFile ? { type: songType(songFile) ?? "audio/mpeg", size: songFile.size } : null,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -70,7 +71,7 @@ export function SendStep({
       let songNote = "";
       if (songFile) {
         const up = data.uploadUrl
-          ? await fetch(data.uploadUrl, { method: "PUT", headers: { "content-type": songFile.type }, body: songFile })
+          ? await fetch(data.uploadUrl, { method: "PUT", headers: { "content-type": songType(songFile) ?? "audio/mpeg" }, body: songFile })
               .then((r) => r.ok)
               .catch(() => false)
           : false;

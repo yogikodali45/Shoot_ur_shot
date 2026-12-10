@@ -51,3 +51,22 @@ export const SONG_UPLOAD = {
 
 export const extForType = (t: string) =>
   ({ "audio/mpeg": "mp3", "audio/mp3": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/wav": "wav", "audio/x-wav": "wav", "audio/ogg": "ogg", "audio/webm": "webm" })[t] ?? "mp3";
+
+const TYPE_BY_EXT: Record<string, string> = {
+  mp3: "audio/mpeg",
+  m4a: "audio/mp4",
+  mp4: "audio/mp4",
+  aac: "audio/aac",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  oga: "audio/ogg",
+  webm: "audio/webm",
+};
+
+/** some phones report "" or odd types: fall back to the file extension */
+export function songType(f: { name: string; type: string }): string | null {
+  const t = f.type === "audio/x-m4a" || f.type === "audio/m4a" ? "audio/mp4" : f.type;
+  if ((SONG_UPLOAD.types as readonly string[]).includes(t)) return t;
+  const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+  return TYPE_BY_EXT[ext] ?? null;
+}
