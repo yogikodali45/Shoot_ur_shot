@@ -70,3 +70,6 @@ export function songType(f: { name: string; type: string }): string | null {
   const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
   return TYPE_BY_EXT[ext] ?? null;
 }
+
+/** Uploads are switched off for launch (owner's call): links only. Flip to true to bring them back. */
+export const SONG_UPLOADS_ENABLED = false;

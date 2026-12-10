@@ -15,7 +15,7 @@ import {
   type InviteConfig,
   type QuizQuestion,
 } from "@/lib/invite-config";
-import { SONG_UPLOAD, songType } from "@/lib/song";
+import { SONG_UPLOAD, SONG_UPLOADS_ENABLED, songType } from "@/lib/song";
 import { SongLinkCard } from "./SongLinkCard";
 import { Chip, Field, OptionCards, toggle } from "./ui";
 
@@ -29,8 +29,20 @@ export function WhoStep({ config, set }: StepProps) {
   return (
     <>
       <div className="two">
-        <Field id="to" label="their name" maxLength={24} value={config.to} onChange={(e) => set({ to: e.target.value })} />
-        <Field id="fr" label="your name" maxLength={24} value={config.from} onChange={(e) => set({ from: e.target.value })} />
+        <Field
+          id="to"
+          label="their name"
+          maxLength={24}
+          value={config.to}
+          onChange={(e) => set({ to: e.target.value })}
+        />
+        <Field
+          id="fr"
+          label="your name"
+          maxLength={24}
+          value={config.from}
+          onChange={(e) => set({ from: e.target.value })}
+        />
       </div>
       <Field
         id="q"
@@ -43,7 +55,11 @@ export function WhoStep({ config, set }: StepProps) {
         <span className="lab">or steal one:</span>
         <div className="chips">
           {QUESTION_PRESETS.map((q) => (
-            <Chip key={q} on={config.question === q} onClick={() => set({ question: q })}>
+            <Chip
+              key={q}
+              on={config.question === q}
+              onClick={() => set({ question: q })}
+            >
               {q}
             </Chip>
           ))}
@@ -76,7 +92,9 @@ export function RevealStep({ config, set }: StepProps) {
     reasons[i] = v;
     set({ reasons });
   };
-  const quiz = [0, 1, 2].map((k) => config.quiz[k] ?? { q: "", a: "", b: "", correct: 0 as const });
+  const quiz = [0, 1, 2].map(
+    (k) => config.quiz[k] ?? { q: "", a: "", b: "", correct: 0 as const },
+  );
   const setQuiz = (i: number, patch: Partial<QuizQuestion>) => {
     const next = quiz.map((q, k) => (k === i ? { ...q, ...patch } : q));
     set({ quiz: next });
@@ -84,7 +102,12 @@ export function RevealStep({ config, set }: StepProps) {
   return (
     <>
       <p className="hint">first impressions ✨ the entrance matters.</p>
-      <OptionCards options={REVEALS} value={config.reveal} onChange={(reveal) => set({ reveal })} label="How it opens" />
+      <OptionCards
+        options={REVEALS}
+        value={config.reveal}
+        onChange={(reveal) => set({ reveal })}
+        label="How it opens"
+      />
       {config.reveal === "rsn" && (
         <div style={{ display: "grid", gap: 10 }}>
           <span className="lab">your reasons (up to 4)</span>
@@ -103,7 +126,9 @@ export function RevealStep({ config, set }: StepProps) {
       )}
       {config.reveal === "quiz" && (
         <div style={{ display: "grid", gap: 10 }}>
-          <span className="lab">your quiz (question, two answers, pick the right one)</span>
+          <span className="lab">
+            your quiz (question, two answers, pick the right one)
+          </span>
           {quiz.map((q, i) => (
             <div key={i} style={{ display: "grid", gap: 8 }}>
               <div className="qrow">
@@ -133,10 +158,16 @@ export function RevealStep({ config, set }: StepProps) {
                 />
               </div>
               <div className="chips">
-                <Chip on={q.correct === 0} onClick={() => setQuiz(i, { correct: 0 })}>
+                <Chip
+                  on={q.correct === 0}
+                  onClick={() => setQuiz(i, { correct: 0 })}
+                >
                   a is right
                 </Chip>
-                <Chip on={q.correct === 1} onClick={() => setQuiz(i, { correct: 1 })}>
+                <Chip
+                  on={q.correct === 1}
+                  onClick={() => setQuiz(i, { correct: 1 })}
+                >
                   b is right
                 </Chip>
               </div>
@@ -153,10 +184,16 @@ export function NoStep({ config, set }: StepProps) {
   return (
     <>
       <p className="hint">
-        choose violence (cutely). after a couple of tries they still get a calm “honestly, not feeling it” option,
-        because a real no should always be possible.
+        choose violence (cutely). after a couple of tries they still get a calm
+        “honestly, not feeling it” option, because a real no should always be
+        possible.
       </p>
-      <OptionCards options={NO_STYLES} value={config.noStyle} onChange={(noStyle) => set({ noStyle })} label="No button personality" />
+      <OptionCards
+        options={NO_STYLES}
+        value={config.noStyle}
+        onChange={(noStyle) => set({ noStyle })}
+        label="No button personality"
+      />
     </>
   );
 }
@@ -167,12 +204,16 @@ async function clipSeconds(f: File): Promise<number | null> {
     Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
   try {
     const Ctx: typeof AudioContext | undefined =
-      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
     if (Ctx) {
       const ctx = new Ctx();
       const buf = await f.arrayBuffer();
       const decoded = await withTimeout(
-        new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(buf, res, rej)),
+        new Promise<AudioBuffer>((res, rej) =>
+          ctx.decodeAudioData(buf, res, rej),
+        ),
         4000,
       ).catch(() => null);
       ctx.close?.().catch(() => {});
@@ -186,7 +227,8 @@ async function clipSeconds(f: File): Promise<number | null> {
     new Promise<number | null>((res) => {
       const a = new Audio();
       a.preload = "metadata";
-      a.onloadedmetadata = () => res(Number.isFinite(a.duration) ? a.duration : null);
+      a.onloadedmetadata = () =>
+        res(Number.isFinite(a.duration) ? a.duration : null);
       a.onerror = () => res(null);
       a.src = url;
     }),
@@ -215,13 +257,16 @@ export function MessageStep({
   const onFile = (f: File | undefined) => {
     setUploadErr("");
     if (!f) return;
-    if (!songType(f)) return setUploadErr("use an mp3, m4a, wav or ogg file 🎵");
-    if (f.size > SONG_UPLOAD.maxBytes) return setUploadErr("keep it under 1 MB (about 30 seconds)");
+    if (!songType(f))
+      return setUploadErr("use an mp3, m4a, wav or ogg file 🎵");
+    if (f.size > SONG_UPLOAD.maxBytes)
+      return setUploadErr("keep it under 1 MB (about 30 seconds)");
     setChecking(true);
     clipSeconds(f).then((secs) => {
       setChecking(false);
       // null = this browser couldn't measure it; the 1 MB cap still keeps it short
-      if (secs != null && secs > SONG_UPLOAD.maxSeconds + 1) return setUploadErr("keep it to 30 seconds max ✂️");
+      if (secs != null && secs > SONG_UPLOAD.maxSeconds + 1)
+        return setUploadErr("keep it to 30 seconds max ✂️");
       if (songSrc) URL.revokeObjectURL(songSrc);
       setSong(URL.createObjectURL(f), f);
     });
@@ -230,7 +275,10 @@ export function MessageStep({
     <>
       <div>
         <label className="lab" htmlFor="msg">
-          the note 📝 <span className="hint" style={{ display: "inline" }}>(they read this first)</span>
+          the note 📝{" "}
+          <span className="hint" style={{ display: "inline" }}>
+            (they read this first)
+          </span>
         </label>
         <textarea
           id="msg"
@@ -239,13 +287,18 @@ export function MessageStep({
           value={config.message}
           onChange={(e) => set({ message: e.target.value })}
         />
-        <p className="hint">keep it cute, keep it short · {config.message.length} / 300</p>
+        <p className="hint">
+          keep it cute, keep it short · {config.message.length} / 300
+        </p>
       </div>
       <Field
         id="ps"
         label={
           <>
-            p.s. <span className="hint" style={{ display: "inline" }}>(only shows after yes 🤫)</span>
+            p.s.{" "}
+            <span className="hint" style={{ display: "inline" }}>
+              (only shows after yes 🤫)
+            </span>
           </>
         }
         maxLength={90}
@@ -254,20 +307,30 @@ export function MessageStep({
       />
       <div>
         <span className="lab">our song 🎵 (optional, but iconic)</span>
-        <div className="seg" role="group" aria-label="Song source">
-          <button type="button" aria-pressed={songMode === "link"} onClick={() => setSongMode("link")}>
-            paste a link
-          </button>
-          <button type="button" aria-pressed={songMode === "upload"} onClick={() => setSongMode("upload")}>
-            upload a clip
-          </button>
-        </div>
-        {songMode === "link" ? (
+        {SONG_UPLOADS_ENABLED && (
+          <div className="seg" role="group" aria-label="Song source">
+            <button
+              type="button"
+              aria-pressed={songMode === "link"}
+              onClick={() => setSongMode("link")}
+            >
+              paste a link
+            </button>
+            <button
+              type="button"
+              aria-pressed={songMode === "upload"}
+              onClick={() => setSongMode("upload")}
+            >
+              upload a clip
+            </button>
+          </div>
+        )}
+        {songMode === "link" || !SONG_UPLOADS_ENABLED ? (
           <div style={{ marginTop: 10 }}>
             <input
               type="url"
               className="field"
-              placeholder="spotify or youtube link"
+              placeholder="paste a spotify or youtube link"
               maxLength={200}
               aria-label="Song link"
               value={config.songLink}
@@ -288,26 +351,42 @@ export function MessageStep({
                   }}
                 />
                 <span aria-hidden>🎵</span>
-                <b>{checking ? "checking it…" : songSrc ? "✓ clip added · tap to change" : "tap to pick a clip"}</b>
+                <b>
+                  {checking
+                    ? "checking it…"
+                    : songSrc
+                      ? "✓ clip added · tap to change"
+                      : "tap to pick a clip"}
+                </b>
                 <small>mp3 / m4a, up to 30s</small>
               </label>
               {songSrc && (
                 <>
                   <audio src={songSrc} controls />
-                  <button className="btn" type="button" onClick={() => setSong("", null)}>
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={() => setSong("", null)}
+                  >
                     remove
                   </button>
                 </>
               )}
             </div>
             {uploadErr && (
-              <p className="hint" role="alert" style={{ color: "#b0124f", fontWeight: 700 }}>
+              <p
+                className="hint"
+                role="alert"
+                style={{ color: "#b0124f", fontWeight: 700 }}
+              >
                 {uploadErr}
               </p>
             )}
             <p className="hint">
-              up to 30s and 1 MB. plays in the background while they answer (after their first tap). on iphone
-              it opens the Files app: apple music songs can&apos;t be picked, so save a clip (or a voice memo) to Files first.
+              up to 30s and 1 MB. plays in the background while they answer
+              (after their first tap). on iphone it opens the Files app: apple
+              music songs can&apos;t be picked, so save a clip (or a voice memo)
+              to Files first.
             </p>
           </div>
         )}
@@ -322,21 +401,34 @@ export function MenuStep({ config, set }: StepProps) {
   const presets = ACTIVITIES as readonly string[];
   const custom = config.activities.filter((a) => !presets.includes(a));
   const selectedPresets = config.activities.filter((a) => presets.includes(a));
-  const togglePreset = (a: string) => set({ activities: [...toggle(selectedPresets, a, presets), ...custom] });
-  const removeCustom = (a: string) => set({ activities: config.activities.filter((x) => x !== a) });
+  const togglePreset = (a: string) =>
+    set({ activities: [...toggle(selectedPresets, a, presets), ...custom] });
+  const removeCustom = (a: string) =>
+    set({ activities: config.activities.filter((x) => x !== a) });
   const add = () => {
     const v = newAct.trim();
-    if (!v || config.activities.includes(v) || custom.length >= MAX_CUSTOM_ACTIVITIES) return;
+    if (
+      !v ||
+      config.activities.includes(v) ||
+      custom.length >= MAX_CUSTOM_ACTIVITIES
+    )
+      return;
     set({ activities: [...config.activities, v] });
     setNewAct("");
   };
   return (
     <>
       <div>
-        <span className="lab">what we could do · {config.activities.length} picked</span>
+        <span className="lab">
+          what we could do · {config.activities.length} picked
+        </span>
         <div className="chips">
           {presets.map((a) => (
-            <Chip key={a} on={selectedPresets.includes(a)} onClick={() => togglePreset(a)}>
+            <Chip
+              key={a}
+              on={selectedPresets.includes(a)}
+              onClick={() => togglePreset(a)}
+            >
               {a}
             </Chip>
           ))}
@@ -350,7 +442,11 @@ export function MenuStep({ config, set }: StepProps) {
       <div style={{ display: "flex", gap: 8 }}>
         <input
           className="field"
-          placeholder={custom.length >= MAX_CUSTOM_ACTIVITIES ? "that's plenty of ideas 😌" : "add your own idea"}
+          placeholder={
+            custom.length >= MAX_CUSTOM_ACTIVITIES
+              ? "that's plenty of ideas 😌"
+              : "add your own idea"
+          }
           maxLength={34}
           aria-label="Add your own idea"
           value={newAct}
@@ -364,7 +460,12 @@ export function MenuStep({ config, set }: StepProps) {
           }}
           style={{ flex: 1 }}
         />
-        <button className="btn" type="button" onClick={add} disabled={custom.length >= MAX_CUSTOM_ACTIVITIES}>
+        <button
+          className="btn"
+          type="button"
+          onClick={add}
+          disabled={custom.length >= MAX_CUSTOM_ACTIVITIES}
+        >
           + add
         </button>
       </div>
@@ -372,7 +473,11 @@ export function MenuStep({ config, set }: StepProps) {
         <span className="lab">which days work for you</span>
         <div className="chips">
           {DAYS.map((d) => (
-            <Chip key={d} on={config.days.includes(d)} onClick={() => set({ days: toggle(config.days, d, DAYS) })}>
+            <Chip
+              key={d}
+              on={config.days.includes(d)}
+              onClick={() => set({ days: toggle(config.days, d, DAYS) })}
+            >
               {d}
             </Chip>
           ))}
@@ -385,14 +490,25 @@ export function MenuStep({ config, set }: StepProps) {
             <Chip
               key={t.key}
               on={config.times.includes(t.key)}
-              onClick={() => set({ times: toggle(config.times, t.key, TIMES.map((x) => x.key)) })}
+              onClick={() =>
+                set({
+                  times: toggle(
+                    config.times,
+                    t.key,
+                    TIMES.map((x) => x.key),
+                  ),
+                })
+              }
             >
               {t.emoji} {t.label}
             </Chip>
           ))}
         </div>
       </div>
-      <p className="hint">turn a whole row off to skip that question. they can always tap “you pick 🤷”.</p>
+      <p className="hint">
+        turn a whole row off to skip that question. they can always tap “you
+        pick 🤷”.
+      </p>
     </>
   );
 }
@@ -426,7 +542,11 @@ export function LookStep({ config, set }: StepProps) {
         <span className="lab">sticker pack</span>
         <div className="chips">
           {STICKER_PACKS.map((s) => (
-            <Chip key={s.key} on={config.stickers === s.key} onClick={() => set({ stickers: s.key })}>
+            <Chip
+              key={s.key}
+              on={config.stickers === s.key}
+              onClick={() => set({ stickers: s.key })}
+            >
               {s.preview}
               {s.key !== "none" ? ` ${s.key}` : ""}
             </Chip>
@@ -437,7 +557,11 @@ export function LookStep({ config, set }: StepProps) {
         <span className="lab">when they say yes 🎊</span>
         <div className="chips">
           {CELEBRATIONS.map((c) => (
-            <Chip key={c.key} on={config.celebration === c.key} onClick={() => set({ celebration: c.key })}>
+            <Chip
+              key={c.key}
+              on={config.celebration === c.key}
+              onClick={() => set({ celebration: c.key })}
+            >
               {c.label}
             </Chip>
           ))}

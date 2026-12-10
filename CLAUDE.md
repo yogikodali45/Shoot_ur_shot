@@ -264,7 +264,7 @@ Done when: an answer lands in the sender's inbox within a minute.
 
 ### Phase 5 — Songs
 - [x] Link mode with oEmbed card + embed player
-- [x] Upload mode to Supabase Storage (limits), background playback after first tap
+- [x] Upload mode to Supabase Storage (limits), background playback after first tap — built, but **switched off for launch** (owner chose links only; `SONG_UPLOADS_ENABLED` in `lib/song.ts`)
 Done when: both play on a real phone.
 
 ### Phase 6 — Answers page
