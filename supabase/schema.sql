@@ -52,3 +52,8 @@ alter table public.invites enable row level security;
 alter table public.responses enable row level security;
 alter table public.reports enable row level security;
 alter table public.rate_limits enable row level security;
+
+-- let the server-side key (service_role) use the tables; the public stays locked out
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;

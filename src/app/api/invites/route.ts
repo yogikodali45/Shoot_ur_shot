@@ -67,8 +67,10 @@ async function create(request: Request) {
   if (countErr) {
     console.error("rate limit check failed", status, countErr.code, countErr.message, countErr.hint);
     const why =
-      status === 401 || status === 403
-        ? "Supabase rejected the key. use the secret / service_role key"
+      countErr.code === "42501"
+        ? "permission denied. run the grant lines in Supabase SQL Editor"
+        : status === 401 || status === 403
+        ? `Supabase rejected the key (${status} ${countErr.code || ""}). use the secret / service_role key from this same project`
         : status === 404 || countErr.code === "42P01" || countErr.code === "PGRST205"
           ? "table not found. run schema.sql in this same Supabase project"
           : `${status} ${countErr.code} ${countErr.message}`.trim();
