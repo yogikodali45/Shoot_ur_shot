@@ -35,6 +35,11 @@ export function Builder() {
   const [done, setDone] = useState<Set<number>>(new Set());
   const [songMode, setSongMode] = useState<"link" | "upload">("link");
   const [songSrc, setSongSrc] = useState("");
+  const [songFile, setSongFile] = useState<File | null>(null);
+  const setSong = (url: string, file: File | null) => {
+    setSongSrc(url);
+    setSongFile(file);
+  };
   const [email, setEmail] = useState("");
   const [overlay, setOverlay] = useState(false);
   const [replay, setReplay] = useState(0);
@@ -79,7 +84,7 @@ export function Builder() {
     });
   const makeAnother = () => {
     setConfig({ ...DEFAULT_CONFIG, to: "", from: config.from, question: QUESTION_PRESETS[0] });
-    setSongSrc("");
+    setSong("", null);
     setDone(new Set());
     goStep(0);
   };
@@ -120,7 +125,7 @@ export function Builder() {
         return <NoStep {...p} />;
       case 3:
         return (
-          <MessageStep {...p} songMode={songMode} setSongMode={setSongMode} songSrc={songSrc} setSongSrc={setSongSrc} />
+          <MessageStep {...p} songMode={songMode} setSongMode={setSongMode} songSrc={songSrc} setSong={setSong} />
         );
       case 4:
         return <MenuStep {...p} />;
@@ -130,6 +135,7 @@ export function Builder() {
         return (
           <SendStep
             config={played}
+            songFile={songMode === "upload" ? songFile : null}
             email={email}
             setEmail={setEmail}
             valid={valid.success}

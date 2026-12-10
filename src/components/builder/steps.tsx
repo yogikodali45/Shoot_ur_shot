@@ -15,6 +15,8 @@ import {
   type InviteConfig,
   type QuizQuestion,
 } from "@/lib/invite-config";
+import { SONG_UPLOAD } from "@/lib/song";
+import { SongLinkCard } from "./SongLinkCard";
 import { Chip, Field, OptionCards, toggle } from "./ui";
 
 export type StepProps = {
@@ -166,29 +168,30 @@ export function MessageStep({
   songMode,
   setSongMode,
   songSrc,
-  setSongSrc,
+  setSong,
 }: StepProps & {
   songMode: "link" | "upload";
   setSongMode: (m: "link" | "upload") => void;
   songSrc: string;
-  setSongSrc: (url: string) => void;
+  setSong: (url: string, file: File | null) => void;
 }) {
   const [uploadErr, setUploadErr] = useState("");
   const onFile = (f: File | undefined) => {
     setUploadErr("");
     if (!f) return;
     if (!f.type.startsWith("audio/")) return setUploadErr("that's not an audio file 🙃");
-    if (f.size > 1024 * 1024) return setUploadErr("keep it under 1 MB (about 30 seconds)");
+    if (!(SONG_UPLOAD.types as readonly string[]).includes(f.type)) return setUploadErr("use an mp3, m4a, wav or ogg file 🎵");
+    if (f.size > SONG_UPLOAD.maxBytes) return setUploadErr("keep it under 1 MB (about 30 seconds)");
     const url = URL.createObjectURL(f);
     const probe = new Audio();
     probe.preload = "metadata";
     probe.onloadedmetadata = () => {
-      if (probe.duration > 31) {
+      if (probe.duration > SONG_UPLOAD.maxSeconds + 1) {
         URL.revokeObjectURL(url);
         setUploadErr("keep it to 30 seconds max ✂️");
       } else {
         if (songSrc) URL.revokeObjectURL(songSrc);
-        setSongSrc(url);
+        setSong(url, f);
       }
     };
     probe.onerror = () => {
@@ -197,7 +200,6 @@ export function MessageStep({
     };
     probe.src = url;
   };
-  const linkOk = config.songLink === "" || /^https:\/\//.test(config.songLink);
   return (
     <>
       <div>
@@ -245,10 +247,7 @@ export function MessageStep({
               value={config.songLink}
               onChange={(e) => set({ songLink: e.target.value.trim() })}
             />
-            <p className="hint" style={{ marginTop: 6 }}>
-              {linkOk ? "they get a “play our song” button on the last screen." : "paste the full link, starting with https://"}{" "}
-              <span className="soon">song card + player: coming soon</span>
-            </p>
+            <SongLinkCard url={config.songLink} />
           </div>
         ) : (
           <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
@@ -257,7 +256,7 @@ export function MessageStep({
               {songSrc && (
                 <>
                   <audio src={songSrc} controls />
-                  <button className="btn" type="button" onClick={() => setSongSrc("")}>
+                  <button className="btn" type="button" onClick={() => setSong("", null)}>
                     remove
                   </button>
                 </>
@@ -269,8 +268,7 @@ export function MessageStep({
               </p>
             )}
             <p className="hint">
-              mp3, up to 30s and 1 MB. plays in the background while they answer. try it in the preview now{" "}
-              <span className="soon">sending uploads: coming soon</span>
+              mp3, up to 30s and 1 MB. plays in the background while they answer (after their first tap).
             </p>
           </div>
         )}

@@ -40,5 +40,5 @@ export default async function InvitePage({ params }: Props) {
     );
   }
 
-  return <InviteClient slug={invite.slug} config={invite.config} />;
+  return <InviteClient slug={invite.slug} config={invite.config} songSrc={invite.songSrc} />;
 }

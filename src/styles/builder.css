@@ -67,3 +67,6 @@ textarea.field{min-height:92px;resize:vertical}
 .linkbox{font:15px/1.4 ui-monospace,monospace;font-weight:700;background:var(--blush);border:2px solid var(--ink);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;user-select:all}
 .qr{background:#fff;border:2.5px solid var(--ink);border-radius:18px;padding:12px;box-shadow:4px 4px 0 var(--pink);display:grid;gap:8px;justify-items:center;text-align:center;font-size:14px;font-weight:700;max-width:260px}
 .qr img{width:100%;height:auto;display:block}
+.songcard{margin-top:10px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;border:2.5px solid var(--ink);border-radius:16px;padding:8px;background:#fff;box-shadow:3px 3px 0 var(--ink)}
+.songcard img,.songcard .art{width:56px;height:56px;border-radius:10px;border:2px solid var(--ink);object-fit:cover;display:grid;place-items:center;font-size:26px;background:var(--blush)}
+.songcard b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.songcard small{color:var(--soft);font-size:13px}

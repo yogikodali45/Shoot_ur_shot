@@ -263,8 +263,8 @@ Done when: answering on a phone creates a row in Supabase.
 Done when: an answer lands in the sender's inbox within a minute.
 
 ### Phase 5 — Songs
-- [ ] Link mode with oEmbed card + embed player
-- [ ] Upload mode to Supabase Storage (limits), background playback after first tap
+- [x] Link mode with oEmbed card + embed player
+- [x] Upload mode to Supabase Storage (limits), background playback after first tap
 Done when: both play on a real phone.
 
 ### Phase 6 — Answers page

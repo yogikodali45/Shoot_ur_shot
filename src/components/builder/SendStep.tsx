@@ -13,6 +13,7 @@ type Created = { slug: string; url: string; sig: string; qr: string };
 
 export function SendStep({
   config,
+  songFile,
   email,
   setEmail,
   valid,
@@ -20,6 +21,7 @@ export function SendStep({
   onMakeAnother,
 }: {
   config: InviteConfig;
+  songFile: File | null;
   email: string;
   setEmail: (v: string) => void;
   valid: boolean;
@@ -46,16 +48,36 @@ export function SendStep({
       const res = await fetch("/api/invites", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ config, email, agree, turnstileToken: token }),
+        body: JSON.stringify({
+          config,
+          email,
+          agree,
+          turnstileToken: token,
+          songUpload: songFile ? { type: songFile.type, size: songFile.size } : null,
+        }),
       });
-      const data = (await res.json().catch(() => ({}))) as { slug?: string; manageToken?: string; error?: string };
+      const data = (await res.json().catch(() => ({}))) as {
+        slug?: string;
+        manageToken?: string;
+        uploadUrl?: string | null;
+        error?: string;
+      };
       if (!res.ok || !data.slug || !data.manageToken) throw new Error(data.error || "couldn't make your link. try again.");
       const base = (process.env.NEXT_PUBLIC_APP_URL || location.origin).replace(/\/$/, "");
       const url = `${base}/i/${data.slug}`;
       const qr = await QRCode.toDataURL(url, { margin: 2, width: 480, color: { dark: "#141014", light: "#ffffff" } });
       saveInvite({ slug: data.slug, manageToken: data.manageToken, to: config.to, createdAt: new Date().toISOString() });
+      let songNote = "";
+      if (songFile) {
+        const up = data.uploadUrl
+          ? await fetch(data.uploadUrl, { method: "PUT", headers: { "content-type": songFile.type }, body: songFile })
+              .then((r) => r.ok)
+              .catch(() => false)
+          : false;
+        if (!up) songNote = "heads up: your song didn't upload, so the invite will play without it 🎵";
+      }
       setCreated({ slug: data.slug, url, sig, qr });
-      setNote("");
+      setNote(songNote);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "couldn't make your link. try again.");
     } finally {

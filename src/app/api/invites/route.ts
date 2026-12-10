@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { inviteConfigSchema } from "@/lib/invite-config";
+import { SONG_UPLOAD, extForType, parseSongLink } from "@/lib/song";
 import { hashKey, makeManageToken, makeSlug } from "@/lib/server/ids";
 import { supabaseAdmin } from "@/lib/server/supabase";
 import { verifyTurnstile } from "@/lib/server/turnstile";
@@ -12,6 +13,12 @@ const bodySchema = z.object({
   email: z.string().trim().toLowerCase().email().max(80),
   agree: z.literal(true),
   turnstileToken: z.string().min(1).max(4096),
+  songUpload: z
+    .object({
+      type: z.enum(SONG_UPLOAD.types as unknown as [string, ...string[]]),
+      size: z.number().int().min(1).max(SONG_UPLOAD.maxBytes),
+    })
+    .nullish(),
 });
 
 const fail = (status: number, error: string) => NextResponse.json({ error }, { status });
@@ -45,7 +52,10 @@ async function create(request: Request) {
   }
   const parsed = bodySchema.safeParse(json);
   if (!parsed.success) return fail(400, "some fields look off. check the steps and try again.");
-  const { config, email, turnstileToken } = parsed.data;
+  const { email, turnstileToken, songUpload } = parsed.data;
+  // an uploaded clip replaces any link; links must be spotify / youtube
+  const config = { ...parsed.data.config, songLink: songUpload ? "" : parsed.data.config.songLink };
+  if (config.songLink && !parseSongLink(config.songLink)) return fail(400, "that song link isn't spotify or youtube.");
 
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
@@ -81,19 +91,31 @@ async function create(request: Request) {
 
   const manageToken = makeManageToken();
   const songUrl = config.songLink || null;
+  const id = crypto.randomUUID();
+  const songPath = songUpload ? `${id}.${extForType(songUpload.type)}` : null;
 
   // retry a few times in the (unlikely) case of a slug collision
   for (let attempt = 0; attempt < 4; attempt++) {
     const slug = makeSlug(config.to);
     const { error } = await db.from("invites").insert({
+      id,
       slug,
       manage_token: manageToken,
       sender_email: email,
       config,
-      song_kind: songUrl ? "link" : null,
+      song_kind: songPath ? "upload" : songUrl ? "link" : null,
       song_url: songUrl,
+      song_path: songPath,
     });
-    if (!error) return NextResponse.json({ slug, manageToken });
+    if (!error) {
+      let uploadUrl: string | null = null;
+      if (songPath) {
+        const { data, error: upErr } = await db.storage.from("songs").createSignedUploadUrl(songPath);
+        if (upErr) console.error("signed upload url failed", upErr.message);
+        uploadUrl = data?.signedUrl ?? null;
+      }
+      return NextResponse.json({ slug, manageToken, uploadUrl });
+    }
     if (error.code !== "23505") {
       console.error("insert invite failed", error.code, error.message);
       return fail(500, `database issue (${error.code || error.message}). try again in a sec.`);

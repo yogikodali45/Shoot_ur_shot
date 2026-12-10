@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { InvitePlayer, type InviteAnswer } from "@/components/invite/InvitePlayer";
 import type { InviteConfig } from "@/lib/invite-config";
 
-export function InviteClient({ slug, config }: { slug: string; config: InviteConfig }) {
+export function InviteClient({ slug, config, songSrc }: { slug: string; config: InviteConfig; songSrc: string | null }) {
   const openedAt = useRef(0);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function InviteClient({ slug, config }: { slug: string; config: InviteCon
 
   return (
     <main style={{ height: "100dvh", display: "flex" }}>
-      <InvitePlayer config={config} mode="real" onAnswer={onAnswer} className="flex-1" />
+      <InvitePlayer config={config} mode="real" songSrc={songSrc ?? undefined} onAnswer={onAnswer} className="flex-1" />
     </main>
   );
 }

@@ -9,6 +9,7 @@ import {
   type Day,
   type InviteConfig,
 } from "@/lib/invite-config";
+import { SongEmbed } from "./SongEmbed";
 
 export type Plan = { activity: string; day: string; time: string };
 
@@ -190,11 +191,7 @@ export function DoneScreen({
           <p>{config.ps}</p>
         </div>
       )}
-      {config.songLink && (
-        <a className="B w" href={config.songLink} target="_blank" rel="noopener noreferrer">
-          ▶ play our song
-        </a>
-      )}
+      {config.songLink && <SongEmbed url={config.songLink} />}
       <button className="B" type="button" onClick={send} disabled={sent || busy}>
         {sent ? "sent 💌" : busy ? "sending…" : `send my answer to ${name} 💌`}
       </button>

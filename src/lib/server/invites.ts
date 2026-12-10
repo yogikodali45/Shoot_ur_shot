@@ -7,6 +7,8 @@ export type PublicInvite = {
   slug: string;
   status: "waiting" | "yes" | "no" | "removed";
   config: InviteConfig;
+  /** short-lived signed URL for an uploaded clip */
+  songSrc: string | null;
 };
 
 const SLUG_RE = /^[a-z0-9-]{3,40}$/;
@@ -16,11 +18,16 @@ export const getPublicInvite = cache(async (slug: string): Promise<PublicInvite 
   if (!SLUG_RE.test(slug)) return null;
   const { data, error } = await supabaseAdmin()
     .from("invites")
-    .select("slug, status, config")
+    .select("slug, status, config, song_kind, song_path")
     .eq("slug", slug)
     .maybeSingle();
   if (error || !data) return null;
   const parsed = inviteConfigSchema.safeParse(data.config);
   if (!parsed.success) return null;
-  return { slug: data.slug, status: data.status, config: parsed.data };
+  let songSrc: string | null = null;
+  if (data.song_kind === "upload" && data.song_path) {
+    const { data: signed } = await supabaseAdmin().storage.from("songs").createSignedUrl(data.song_path, 60 * 60 * 3);
+    songSrc = signed?.signedUrl ?? null;
+  }
+  return { slug: data.slug, status: data.status, config: parsed.data, songSrc };
 });
