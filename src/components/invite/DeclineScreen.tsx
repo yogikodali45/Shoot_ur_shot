@@ -8,13 +8,25 @@ import { DECLINE_REASONS, type InviteConfig } from "@/lib/invite-config";
 type Props = {
   config: InviteConfig;
   onBack: () => void;
-  onSend: (reasonChip: string, reasonText: string) => void;
+  onSend: (reasonChip: string, reasonText: string) => Promise<void> | void;
 };
 
 export function DeclineScreen({ config, onBack, onSend }: Props) {
   const fr = config.from || "them";
   const [chip, setChip] = useState("");
   const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const send = async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      await onSend(chip, text.trim());
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "couldn't send that. try again?");
+      setBusy(false);
+    }
+  };
   return (
     <div className="sc">
       <div className="emo">🫶</div>
@@ -40,9 +52,14 @@ export function DeclineScreen({ config, onBack, onSend }: Props) {
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="B w" type="button" onClick={() => onSend(chip, text.trim())}>
-        send my answer to {fr}
+      <button className="B w" type="button" onClick={send} disabled={busy}>
+        {busy ? "sending…" : `send my answer to ${fr}`}
       </button>
+      {err && (
+        <p className="small" role="alert">
+          {err}
+        </p>
+      )}
       <button className="k" type="button" onClick={onBack}>
         wait, go back
       </button>

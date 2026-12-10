@@ -155,11 +155,21 @@ export function DoneScreen({
   onStory: () => void;
 }) {
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
   const { emoji, label } = splitEmoji(plan.activity, "💘");
   const name = fr(config);
   const send = async () => {
-    await onSend();
-    setSent(true);
+    setBusy(true);
+    setErr("");
+    try {
+      await onSend();
+      setSent(true);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "couldn't send that. try again?");
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <div className="sc left">
@@ -185,11 +195,13 @@ export function DoneScreen({
           ▶ play our song
         </a>
       )}
-      <button className="B" type="button" onClick={send} disabled={sent}>
-        {sent ? "sent 💌" : `send my answer to ${name} 💌`}
+      <button className="B" type="button" onClick={send} disabled={sent || busy}>
+        {sent ? "sent 💌" : busy ? "sending…" : `send my answer to ${name} 💌`}
       </button>
-      <p className="small" aria-live="polite">
-        {!sent
+      <p className="small" aria-live="polite" role={err ? "alert" : undefined}>
+        {err
+          ? err
+          : !sent
           ? `${name} gets it instantly. act natural.`
           : mode === "preview"
             ? `preview only. in the real app ${name} gets an email right now.`

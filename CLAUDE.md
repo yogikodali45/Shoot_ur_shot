@@ -252,7 +252,7 @@ Done when: you can build an invite and play it in the preview on the live site.
 Done when: scanning the QR with a phone plays the invite.
 
 ### Phase 3 — Record answers
-- [ ] `responses` table; answer endpoint (one per invite); open tracking; dodged count; seconds to answer
+- [x] `responses` table; answer endpoint (one per invite); open tracking; dodged count; seconds to answer
 Done when: answering on a phone creates a row in Supabase.
 
 ### Phase 4 — Emails
