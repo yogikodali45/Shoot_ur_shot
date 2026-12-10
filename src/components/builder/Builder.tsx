@@ -30,10 +30,29 @@ const STEP_NAMES = [
   "send it",
 ];
 
+/* names start blank (placeholders only) so nobody sends the demo names by accident */
+const START: InviteConfig = { ...DEFAULT_CONFIG, to: "", from: "" };
+const DRAFT_KEY = "suss.draft";
+
+type Draft = { config: InviteConfig; cur: number; done: number[]; email: string };
+
+/** example text the sender probably meant to replace, by step */
+function leftovers(c: InviteConfig): { label: string; step: number }[] {
+  const out: { label: string; step: number }[] = [];
+  if (c.message === DEFAULT_CONFIG.message) out.push({ label: "the note", step: 3 });
+  if (c.ps && c.ps === DEFAULT_CONFIG.ps) out.push({ label: "the p.s.", step: 3 });
+  if (c.reveal === "rsn" && JSON.stringify(c.reasons) === JSON.stringify(DEFAULT_CONFIG.reasons))
+    out.push({ label: "the reasons", step: 1 });
+  if (c.reveal === "quiz" && JSON.stringify(c.quiz) === JSON.stringify(DEFAULT_CONFIG.quiz))
+    out.push({ label: "the quiz", step: 1 });
+  return out;
+}
+
 export function Builder() {
-  const [config, setConfig] = useState<InviteConfig>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<InviteConfig>(START);
   const [cur, setCur] = useState(0);
   const [done, setDone] = useState<Set<number>>(new Set());
+  const [restored, setRestored] = useState(false);
   const [songMode, setSongMode] = useState<"link" | "upload">("link");
   const [songSrc, setSongSrc] = useState("");
   const [songFile, setSongFile] = useState<File | null>(null);
@@ -45,18 +64,69 @@ export function Builder() {
   const [overlay, setOverlay] = useState(false);
   const [replay, setReplay] = useState(0);
   const stepRefs = useRef<(HTMLElement | null)[]>([]);
+  const barRef = useRef<HTMLElement | null>(null);
+  const loaded = useRef(false);
+
+  /* restore the draft once, so a refresh / back swipe / in-app browser reload loses nothing */
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Partial<Draft>;
+        const parsed = inviteConfigSchema.partial().safeParse(d.config);
+        if (parsed.success) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from localStorage
+          setConfig({ ...START, ...parsed.data });
+          setCur(Math.max(0, Math.min(6, Number(d.cur) || 0)));
+          setDone(new Set((d.done ?? []).filter((n) => Number.isInteger(n))));
+          setEmail(typeof d.email === "string" ? d.email : "");
+          setRestored(true);
+          const k = Math.max(0, Math.min(6, Number(d.cur) || 0));
+          if (k > 0) setTimeout(() => stepRefs.current[k]?.scrollIntoView({ block: "start" }), 50);
+        }
+      }
+    } catch {
+      /* broken draft: ignore */
+    }
+    loaded.current = true;
+  }, []);
+
+  /* save the draft (debounced) */
+  useEffect(() => {
+    if (!loaded.current) return;
+    const id = setTimeout(() => {
+      try {
+        const d: Draft = { config, cur, done: [...done], email };
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+      } catch {
+        /* storage full / private mode */
+      }
+    }, 300);
+    return () => clearTimeout(id);
+  }, [config, cur, done, email]);
+
+  /* keep --barh in sync with the sticky header so steps never scroll under it */
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => document.documentElement.style.setProperty("--barh", `${el.offsetHeight}px`));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const set = (patch: Partial<InviteConfig>) => setConfig((c) => ({ ...c, ...patch }));
 
   // the receiver only gets the song from the chosen source
   const played: InviteConfig = songMode === "link" ? config : { ...config, songLink: "" };
+  // the preview needs names even before they're typed
+  const shown: InviteConfig = { ...played, to: played.to.trim() || "crush", from: played.from.trim() || "me" };
   const playedSong = songMode === "upload" ? songSrc : "";
 
   /* live preview: replay from the top ~200ms after the last edit */
-  const [preview, setPreview] = useState({ config: played, song: playedSong, key: 0 });
+  const [preview, setPreview] = useState({ config: shown, song: playedSong, key: 0 });
   const sig = JSON.stringify(played) + playedSong;
   useEffect(() => {
-    const id = setTimeout(() => setPreview((p) => ({ config: played, song: playedSong, key: p.key + 1 })), 200);
+    const id = setTimeout(() => setPreview((p) => ({ config: shown, song: playedSong, key: p.key + 1 })), 200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- sig captures played + playedSong
   }, [sig]);
@@ -84,11 +154,21 @@ export function Builder() {
       question: pick(QUESTION_PRESETS),
     });
   const makeAnother = () => {
-    setConfig({ ...DEFAULT_CONFIG, to: "", from: config.from, question: QUESTION_PRESETS[0] });
+    setConfig({ ...START, from: config.from, question: QUESTION_PRESETS[0] });
     setSong("", null);
     setDone(new Set());
+    setRestored(false);
     goStep(0);
   };
+  const startFresh = () => {
+    setConfig(START);
+    setSong("", null);
+    setDone(new Set());
+    setEmail("");
+    setRestored(false);
+    goStep(0);
+  };
+  const extras = leftovers(played);
 
   const openOverlay = () => {
     setReplay((r) => r + 1);
@@ -134,6 +214,20 @@ export function Builder() {
         return <LookStep {...p} />;
       default:
         return (
+          <>
+          {extras.length > 0 && (
+            <div className="heads" role="note">
+              <b>heads up:</b> {extras.map((x) => x.label).join(", ")} {extras.length === 1 ? "is" : "are"} still our example
+              text. make it yours?
+              <div className="chips" style={{ marginTop: 8 }}>
+                {[...new Set(extras.map((x) => x.step))].map((st) => (
+                  <button key={st} className="btn" type="button" onClick={() => goStep(st)}>
+                    ✏️ edit {STEP_NAMES[st]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <SendStep
             config={played}
             songFile={songMode === "upload" ? songFile : null}
@@ -143,15 +237,16 @@ export function Builder() {
             onWatch={openOverlay}
             onMakeAnother={makeAnother}
           />
+          </>
         );
     }
   };
 
-  const who = config.to || "they";
+  const who = config.to.trim() || "they";
 
   return (
     <>
-      <header className="bar">
+      <header className="bar" ref={barRef}>
         <div className="logo">shoot ur shot 💘</div>
         <div className="prog">
           <span>
@@ -164,20 +259,30 @@ export function Builder() {
           </div>
         </div>
         <div className="acts">
-          <Link className="btn" href="/answers" aria-label="My answers">
-            🎯
+          <Link className="btn" href="/answers" title="invites you've sent + their answers">
+            🎯 <span className="lbl-a">answers</span>
           </Link>
-          <button className="btn" type="button" onClick={surprise}>
-            🎲 surprise me
+          <button className="btn" type="button" onClick={surprise} aria-label="surprise me (random style)" title="random style">
+            🎲<span className="lbl">surprise me</span>
           </button>
-          <button className="btn lime" type="button" onClick={sendIt}>
-            send it →
-          </button>
+          {cur > 0 && cur < 6 && (
+            <button className="btn lime wide-only" type="button" onClick={sendIt}>
+              skip to send →
+            </button>
+          )}
         </div>
       </header>
 
       <main className="wrap">
         <div className="steps">
+          {restored && (
+            <div className="heads" role="status">
+              <span>picked up where you left off ✨</span>
+              <button className="btn" type="button" onClick={startFresh}>
+                ↺ start fresh
+              </button>
+            </div>
+          )}
           {STEP_NAMES.map((name, k) => {
             const open = k === cur;
             const isDone = done.has(k) && !open;
@@ -209,6 +314,9 @@ export function Builder() {
                         ) : (
                           <span />
                         )}
+                        <button className="btn dark narrow-only" type="button" onClick={openOverlay}>
+                          👀<span className="lbl">preview</span>
+                        </button>
                         <button className="btn lime" type="button" onClick={() => next(k)}>
                           {k === 5 ? "almost there →" : "next →"}
                         </button>
@@ -242,19 +350,15 @@ export function Builder() {
         </aside>
       </main>
 
-      <button className="btn dark fab" type="button" onClick={openOverlay}>
-        👀 preview
-      </button>
-
       {overlay && (
         <div className="ov" role="dialog" aria-modal="true" aria-label="Full preview">
           <div className="ovbar">
-            <span>previewing as {config.to || "them"} 👀</span>
+            <span>previewing as {config.to.trim() || "them"} 👀</span>
             <button className="btn" type="button" aria-label="Close preview" onClick={() => setOverlay(false)} autoFocus>
               ✕
             </button>
           </div>
-          <InvitePlayer key={`ov-${replay}`} config={played} songSrc={playedSong || undefined} mode="preview" />
+          <InvitePlayer key={`ov-${replay}`} config={shown} songSrc={playedSong || undefined} mode="preview" />
           <div className="ovfoot">
             <button className="btn" type="button" onClick={() => setReplay((r) => r + 1)}>
               ↺ replay

@@ -10,8 +10,11 @@ const dmSerif = DM_Serif_Display({ variable: "--font-dm-serif", weight: "400", s
 const pressStart = Press_Start_2P({ variable: "--font-press-start", weight: "400", subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://sus-three-ebon.vercel.app"),
   title: "shoot ur shot 💘",
   description: "make a cute little interactive invite and ask them out.",
+  appleWebApp: { title: "shoot ur shot", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

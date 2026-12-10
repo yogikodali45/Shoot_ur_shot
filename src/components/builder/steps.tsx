@@ -32,6 +32,8 @@ export function WhoStep({ config, set }: StepProps) {
         <Field
           id="to"
           label="their name"
+          placeholder="their first name"
+          autoComplete="off"
           maxLength={24}
           value={config.to}
           onChange={(e) => set({ to: e.target.value })}
@@ -39,6 +41,8 @@ export function WhoStep({ config, set }: StepProps) {
         <Field
           id="fr"
           label="your name"
+          placeholder="how they know you"
+          autoComplete="given-name"
           maxLength={24}
           value={config.from}
           onChange={(e) => set({ from: e.target.value })}

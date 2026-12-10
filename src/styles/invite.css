@@ -60,7 +60,7 @@ a.B{display:grid;place-items:center;text-decoration:none;font:700 18px var(--bod
 .scr canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .4s}
 .stk{position:absolute;font-size:30px;z-index:1;animation:bob 3s ease-in-out infinite;pointer-events:none}
 @keyframes bob{50%{translate:0 -8px}}
-.drop{position:absolute;top:-40px;z-index:3;pointer-events:none;animation:fall linear forwards;font-size:26px}
+.drop{position:absolute;top:-40px;z-index:1;pointer-events:none;animation:fall linear forwards;font-size:26px}
 .drop.cf{width:10px;height:14px;border-radius:2px}
 @keyframes fall{to{transform:translateY(130vh) rotate(540deg)}}
 .music{position:absolute;top:12px;left:50%;translate:-50% 0;z-index:4;background:#141014;color:#fff;border:0;border-radius:999px;padding:6px 14px;font:700 13px var(--body);cursor:pointer;min-height:34px;white-space:nowrap}

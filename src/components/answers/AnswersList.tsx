@@ -83,8 +83,13 @@ export function AnswersList() {
       </header>
       <main className="ans">
         <h1 className="ans-h">
-          {rows == null ? "loading…" : `${rows.length} ${rows.length === 1 ? "shot" : "shots"} taken 🎯`}
+          {rows == null
+            ? "loading…"
+            : rows.length === 0
+              ? "no shots yet 🎯"
+              : `${rows.length} ${rows.length === 1 ? "shot" : "shots"} taken 🎯`}
         </h1>
+        {rows && rows.length > 0 && (
         <div className="chips" role="group" aria-label="Filter">
           {FILTERS.map((f) => (
             <button key={f.key} type="button" className="chip" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
@@ -92,6 +97,7 @@ export function AnswersList() {
             </button>
           ))}
         </div>
+        )}
         {err && (
           <p className="hint" role="alert">
             {err}
@@ -103,8 +109,12 @@ export function AnswersList() {
             <p className="hint" style={{ marginTop: 6 }}>
               invites you make here show up automatically. on another phone? open the link in your answer email.
             </p>
+            <Link className="btn lime" href="/" style={{ marginTop: 14 }}>
+              💘 make your first invite
+            </Link>
           </div>
         )}
+        {rows && rows.length > 0 && shown.length === 0 && <p className="hint">nothing here yet.</p>}
         <ul className="rows">
           {shown.map((r) => (
             <li key={r.slug}>
