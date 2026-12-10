@@ -14,7 +14,7 @@ This file is the source of truth for the project. Read it fully before writing c
 - Done: **Phase 1** (builder + invite player, preview only; send step shows email + 18+ box, link/QR come in Phase 2).
 - Done: **Phase 2** (invites saved in Supabase, short links, QR, OG preview).
 - Done: **Phase 3** (answers saved, open tracking).
-- In test: **Phase 4** (Brevo emails; env vars set in Vercel).
+- Done: **Phase 4** (Brevo YES/NO emails with private answers link).
 - Next: **Phase 5** (songs).
 
 Open items to confirm with the owner when relevant:
@@ -258,8 +258,8 @@ Done when: scanning the QR with a phone plays the invite.
 Done when: answering on a phone creates a row in Supabase.
 
 ### Phase 4 — Emails
-- [ ] Brevo transactional API with verified sender; YES and NO templates per 6.3
-- [ ] Email includes private answers link with `manage_token`
+- [x] Brevo transactional API with verified sender; YES and NO templates per 6.3
+- [x] Email includes private answers link with `manage_token`
 Done when: an answer lands in the sender's inbox within a minute.
 
 ### Phase 5 — Songs
