@@ -161,6 +161,41 @@ export function NoStep({ config, set }: StepProps) {
   );
 }
 
+/** clip length in seconds, or null if this browser can't tell (iOS often never fires loadedmetadata) */
+async function clipSeconds(f: File): Promise<number | null> {
+  const withTimeout = <T,>(p: Promise<T>, ms: number) =>
+    Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), ms))]);
+  try {
+    const Ctx: typeof AudioContext | undefined =
+      window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (Ctx) {
+      const ctx = new Ctx();
+      const buf = await f.arrayBuffer();
+      const decoded = await withTimeout(
+        new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(buf, res, rej)),
+        4000,
+      ).catch(() => null);
+      ctx.close?.().catch(() => {});
+      if (decoded) return decoded.duration;
+    }
+  } catch {
+    /* fall through */
+  }
+  const url = URL.createObjectURL(f);
+  const secs = await withTimeout(
+    new Promise<number | null>((res) => {
+      const a = new Audio();
+      a.preload = "metadata";
+      a.onloadedmetadata = () => res(Number.isFinite(a.duration) ? a.duration : null);
+      a.onerror = () => res(null);
+      a.src = url;
+    }),
+    2500,
+  );
+  URL.revokeObjectURL(url);
+  return secs;
+}
+
 /* 4 · your message */
 export function MessageStep({
   config,
@@ -176,28 +211,20 @@ export function MessageStep({
   setSong: (url: string, file: File | null) => void;
 }) {
   const [uploadErr, setUploadErr] = useState("");
+  const [checking, setChecking] = useState(false);
   const onFile = (f: File | undefined) => {
     setUploadErr("");
     if (!f) return;
     if (!songType(f)) return setUploadErr("use an mp3, m4a, wav or ogg file 🎵");
     if (f.size > SONG_UPLOAD.maxBytes) return setUploadErr("keep it under 1 MB (about 30 seconds)");
-    const url = URL.createObjectURL(f);
-    const probe = new Audio();
-    probe.preload = "metadata";
-    probe.onloadedmetadata = () => {
-      if (probe.duration > SONG_UPLOAD.maxSeconds + 1) {
-        URL.revokeObjectURL(url);
-        setUploadErr("keep it to 30 seconds max ✂️");
-      } else {
-        if (songSrc) URL.revokeObjectURL(songSrc);
-        setSong(url, f);
-      }
-    };
-    probe.onerror = () => {
-      URL.revokeObjectURL(url);
-      setUploadErr("couldn't read that file 😕");
-    };
-    probe.src = url;
+    setChecking(true);
+    clipSeconds(f).then((secs) => {
+      setChecking(false);
+      // null = this browser couldn't measure it; the 1 MB cap still keeps it short
+      if (secs != null && secs > SONG_UPLOAD.maxSeconds + 1) return setUploadErr("keep it to 30 seconds max ✂️");
+      if (songSrc) URL.revokeObjectURL(songSrc);
+      setSong(URL.createObjectURL(f), f);
+    });
   };
   return (
     <>
@@ -261,7 +288,7 @@ export function MessageStep({
                   }}
                 />
                 <span aria-hidden>🎵</span>
-                <b>{songSrc ? "pick a different clip" : "tap to pick a clip"}</b>
+                <b>{checking ? "checking it…" : songSrc ? "✓ clip added · tap to change" : "tap to pick a clip"}</b>
                 <small>mp3 / m4a, up to 30s</small>
               </label>
               {songSrc && (
