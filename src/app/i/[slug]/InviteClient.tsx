@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { InvitePlayer, type InviteAnswer } from "@/components/invite/InvitePlayer";
 import type { InviteConfig } from "@/lib/invite-config";
+import { ReportLink } from "@/components/invite/ReportLink";
 
 export function InviteClient({ slug, config, songSrc }: { slug: string; config: InviteConfig; songSrc: string | null }) {
   const openedAt = useRef(0);
@@ -37,6 +38,7 @@ export function InviteClient({ slug, config, songSrc }: { slug: string; config: 
   return (
     <main style={{ height: "100dvh", display: "flex" }}>
       <InvitePlayer config={config} mode="real" songSrc={songSrc ?? undefined} onAnswer={onAnswer} className="flex-1" />
+      <ReportLink slug={slug} />
     </main>
   );
 }

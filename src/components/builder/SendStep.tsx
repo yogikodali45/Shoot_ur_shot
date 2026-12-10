@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import type { InviteConfig } from "@/lib/invite-config";
@@ -167,9 +168,9 @@ export function SendStep({
           <button className="btn dark" type="button" onClick={onWatch}>
             👀 watch it as them
           </button>
-          <a className="btn" href="/answers">
+          <Link className="btn" href="/answers">
             🎯 my answers
-          </a>
+          </Link>
           <button
             className="btn"
             type="button"
@@ -201,7 +202,14 @@ export function SendStep({
       <label className="check">
         <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>
-          i&apos;m 18+ and i agree to the terms and privacy policy
+          i&apos;m 18+ and i agree to the{" "}
+          <a href="/terms" target="_blank" rel="noopener">
+            terms
+          </a>{" "}
+          and{" "}
+          <a href="/privacy" target="_blank" rel="noopener">
+            privacy policy
+          </a>
         </span>
       </label>
       {SITE_KEY ? (

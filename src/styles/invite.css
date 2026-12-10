@@ -75,3 +75,7 @@ a.B{display:grid;place-items:center;text-decoration:none;font:700 18px var(--bod
 .story .card{color:#141014;background:#fff}
 .story .bigtxt{font:400 clamp(44px,13vw,64px)/.92 var(--font-archivo-black),sans-serif;text-transform:uppercase}
 .burst{position:absolute;top:14px;right:10px;width:110px;height:110px;background:#c8f53a;clip-path:polygon(50% 0,61% 20%,83% 8%,80% 31%,100% 38%,84% 54%,98% 74%,74% 76%,70% 100%,50% 86%,30% 100%,26% 76%,2% 74%,16% 54%,0 38%,20% 31%,17% 8%,39% 20%);display:grid;place-items:center;font:700 14px var(--body);text-align:center;rotate:12deg}
+.report-link{position:fixed;right:10px;bottom:8px;z-index:20;background:none;border:0;font:500 13px var(--body);color:inherit;opacity:.65;text-decoration:underline;min-height:44px;padding:0 6px;cursor:pointer}
+.report-card{background:#fff;color:#141014;border:3px solid #141014;border-radius:22px;padding:20px;box-shadow:6px 6px 0 #141014;width:min(420px,100%);display:grid;gap:12px;font-family:var(--body)}
+.report-card h2{font-size:24px}.report-card p{margin:0}
+.report-card textarea{min-height:70px}

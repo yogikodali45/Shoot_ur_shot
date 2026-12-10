@@ -205,3 +205,10 @@ export function nextDate(day: Day, from = new Date()) {
 }
 
 export const pick = <T,>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
+
+export const REPORT_REASONS = [
+  "i don't know this person",
+  "it feels like harassment",
+  "it's spam or a scam",
+  "something else",
+] as const;

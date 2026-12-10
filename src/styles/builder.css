@@ -86,3 +86,4 @@ textarea.field{min-height:92px;resize:vertical}
 .spill{font-size:13px;border:2px solid var(--ink);border-radius:999px;padding:1px 10px}
 .arow .q{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .arow .meta{font-weight:500;font-size:13px;color:var(--soft)}
+.legal h2{font-size:20px;margin-top:8px}.legal p,.legal li{font-size:16px;line-height:1.55}.legal ul{margin:0;padding-left:20px;display:grid;gap:6px}.legal a{color:inherit;font-weight:700}

@@ -274,8 +274,8 @@ Done when: both play on a real phone.
 Done when: the sender sees every invite's status from the email link or the same phone.
 
 ### Phase 7 — Safety + launch
-- [ ] Terms, privacy, 18+ checkbox, report flow, take-down
-- [ ] Weekly Supabase keep-alive (GitHub Actions cron hitting a lightweight API route)
+- [x] Terms, privacy, 18+ checkbox, report flow, take-down (3 reports auto-hide; owner can set status `removed` in Supabase)
+- [x] Weekly Supabase keep-alive (GitHub Actions cron hitting `/api/health`, mon + thu)
 - [ ] Test on iPhone + Android, inside Instagram/Snapchat/TikTok in-app browsers
 - [ ] Usage alerts on in Supabase, Brevo, Vercel
 Done when: 10 friends send and answer real invites without help.
